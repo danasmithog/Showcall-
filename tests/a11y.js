@@ -11,7 +11,8 @@ try { pw = require('playwright'); AXE = fs.readFileSync(require.resolve('axe-cor
 catch (e) { console.error('Install first: npm i --no-save axe-core playwright'); process.exit(2); }
 
 const VIEWS = [
-  ['website', 'index.html'], ['owner portal', 'owner.html'], ['BEO Studio', 'beo.html'], ['app start', 'app.html'],
+  ['website', 'index.html'], ['owner portal', 'owner.html'], ['BEO Studio', 'beo.html'],
+  ['quote builder + proposal', 'owner.html#quotes', async p => { await p.selectOption('#qmenufrom', 'tpl:wedding'); await p.click('#qprop'); }], ['app start', 'app.html'],
   ...['shift', 'team', 'chat', 'tasks', 'games', 'watch'].map(t => ['crew ' + t, 'app.html', async p => { await p.click('[data-lay=floor]'); await p.click(`[data-tab=${t}]`); }]),
   ['planner', 'app.html', async p => p.click('[data-lay=planner]')],
   ['manager', 'app.html', async p => p.click('[data-lay=manager]')],

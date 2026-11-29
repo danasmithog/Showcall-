@@ -168,7 +168,7 @@ s.muted{text-decoration:line-through}
 .live .lrdy{border-radius:14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
 .live .lrdy.yes{border-color:#22603f;background:var(--gobg)}
 .live .lrdy .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.live .lrdy .bar i{display:block;height:100%;background:var(--go)}
-.live .lrdy .names{font-size:15px;color:var(--dim)}
+.live .lrdy .names{font-size:15px;color:var(--dim)}.live .lrdy .teams{display:flex;flex-wrap:wrap;gap:6px}
 @media (min-width:960px) and (orientation:landscape){
  .live{max-width:1400px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;column-gap:18px}
  .live .lbar{grid-column:1/-1}
@@ -385,7 +385,7 @@ function nowCard(){
  <div class="big">${p?'SERVICE STOPS':esc(cb?cb.label:'Before call time')}</div>
  ${p?`<div>No food service, no clearing. Resumes ${fmt(beat('doc').t+beat('doc').dur)}.</div>`:''}
  ${nb?`<div>Next: <b>${esc(nb.label)}</b> at ${fmt(nb.t)} · <span class="cd">in ${Math.ceil(nb.t-S.clock)} min</span></div>`:''}
- ${nb&&manage()?(()=>{const l=(S.ready&&S.ready[nb.id])||[],R=readyRoster();return `<div class="muted">Crew ready for next beat: <b>${R.filter(p=>l.includes(p.n)).length} of ${R.length}</b></div>`})():''}
+ ${nb&&manage()?(()=>{const l=(S.ready&&S.ready[nb.id])||[],R=readyRoster();return `<div class="muted">Crew ready for next beat: <b>${R.filter(p=>l.includes(p.n)).length} of ${R.length}</b> · ${readyTeams(l).map(x=>`Team ${esc(x.t)} ${x.n}/${x.of}`).join(' · ')}${readyStale(nb.id).filter(x=>l.includes(x)).length?` · ${readyStale(nb.id).filter(x=>l.includes(x)).length} from before the delay`:''}</div>`})():''}
  <div><button class="sm" data-act="live-on">Open Live Mode</button></div></div>`;
 }
 /* ---------- Live Mode: big targets, current beat, countdown, specials checklist ---------- */
@@ -415,11 +415,18 @@ function liveView(){
 /* Crew "Ready" tap: each person taps once when they're set for the next beat; managers see who is and isn't.
    It's a status only — it sends nothing and accepts nothing on anyone's behalf. */
 function readyRoster(){return PEOPLE.filter(p=>p.r!=='Event manager')}
+/* Ready taps are kept per beat id, so they carry over when "Running late" moves a beat.
+   Taps made before a move are marked "before the delay" (S.readyStale) until that person taps again to confirm. Nothing is sent. */
+function readyStale(id){return (S.readyStale&&S.readyStale[id])||[]}
+function markReadyStale(ids){S.readyStale=S.readyStale||{};ids.forEach(id=>{const l=(S.ready&&S.ready[id])||[];if(l.length)S.readyStale[id]=[...new Set([...(S.readyStale[id]||[]),...l])]})}
+function readyTeams(list){const R=readyRoster();return [...new Set(R.map(p=>p.team))].sort().map(t=>{const m=R.filter(p=>p.team===t);return {t,n:m.filter(p=>list.includes(p.n)).length,of:m.length}})}
 function readyCard(){const nb=nextBeat();if(!nb)return '';
- const list=(S.ready&&S.ready[nb.id])||[],mine=list.includes(S.me),R=readyRoster(),n=R.filter(p=>list.includes(p.n)).length,short=nb.label.split(/ — | · /)[0];
- const crewTap=S.me!=='Avery'?`<button class="${mine?'':'pri'}" data-act="ready" aria-pressed="${mine}">${mine?'✓ Ready — tap to undo':`I'm ready for ${esc(short)}`}</button>`:'';
+ const list=(S.ready&&S.ready[nb.id])||[],stale=readyStale(nb.id).filter(x=>list.includes(x)),mine=list.includes(S.me),mineStale=mine&&stale.includes(S.me),R=readyRoster(),n=R.filter(p=>list.includes(p.n)).length,short=nb.label.split(/ — | · /)[0];
+ const crewTap=S.me!=='Avery'?(mineStale?`<button class="pri" data-act="ready" aria-pressed="true">Still ready after the delay? Tap to confirm</button>`:`<button class="${mine?'':'pri'}" data-act="ready" aria-pressed="${mine}">${mine?'✓ Ready — tap to undo':`I'm ready for ${esc(short)}`}</button>`):'';
  const mgr=manage()?`<div class="bar" role="progressbar" aria-label="Crew ready for ${esc(short)}" aria-valuemin="0" aria-valuemax="${R.length}" aria-valuenow="${n}"><i style="width:${R.length?Math.round(n/R.length*100):0}%"></i></div>
+  <div class="teams" role="group" aria-label="Ready by team">${readyTeams(list).map(x=>`<span class="st ${x.n===x.of?'work':''}">Team ${esc(x.t)}: ${x.n} of ${x.of}</span>`).join('')}</div>
   <div class="names">${n===R.length?'Everyone is ready.':`Not ready yet: ${R.filter(p=>!list.includes(p.n)).map(p=>esc(p.n)).join(', ')}`}</div>
+  ${stale.length?`<div class="names">Tapped before the delay, not reconfirmed: ${stale.map(esc).join(', ')}</div>`:''}
   <div class="chips"><button class="sm ghost" data-act="simready">Demo: fill in crew taps</button></div>`:'';
  return `<section class="lrdy ${mine?'yes':''}" aria-labelledby="lrdyh"><div class="ph"><h2 id="lrdyh" style="font-size:19px">Ready for ${esc(short)}?</h2>${manage()?`<span class="st ${n===R.length?'work':''}">${n} of ${R.length} ready</span>`:''}</div>
  ${crewTap}${mgr}<small class="muted">${manage()?'Crew tap Ready on their own phone. Nothing is sent for anyone.':'Tap once when you are set. Your point and manager see it.'}</small></section>`}
@@ -845,8 +852,9 @@ document.addEventListener('click',e=>{
  if(d.act==='push-share'){const t=pushTopic(),srv=S.push.server.replace(/\/$/,'');shareText('Join Showcall alerts',`Get tonight's Showcall cues on your phone and watch:\n1. Install the free ntfy app.\n2. Subscribe to: ${t}${srv!=='https://ntfy.sh'?' (server '+srv+')':''}\nWeb: ${srv}/${t}`).then(()=>render());return}
  if(d.act==='live-on'){S.live=true;keepAwake(true);save();render();scrollTo(0,0);const x=document.querySelector('.live [data-act=live-off]');if(x)x.focus();return}
  if(d.act==='live-off'){S.live=false;keepAwake(false);save();render();scrollTo(0,0);const x=document.querySelector('[data-act=live-on]');if(x)x.focus();return}
- if(d.act==='ready'){const nb=nextBeat();if(!nb)return;S.ready=S.ready||{};const v=S.ready[nb.id]=S.ready[nb.id]||[],i=v.indexOf(S.me);if(i>=0)v.splice(i,1);else v.push(S.me);save();render();return}
- if(d.act==='simready'){const nb=nextBeat();if(!nb||!manage())return;S.ready=S.ready||{};S.ready[nb.id]=[...new Set([...(S.ready[nb.id]||[]),...readyRoster().filter((p,i)=>i%3!==2).map(p=>p.n)])];save();render();return}
+ if(d.act==='ready'){const nb=nextBeat();if(!nb)return;S.ready=S.ready||{};const v=S.ready[nb.id]=S.ready[nb.id]||[],i=v.indexOf(S.me),st=readyStale(nb.id),j=st.indexOf(S.me);
+  if(i>=0&&j>=0)st.splice(j,1);else if(i>=0)v.splice(i,1);else{v.push(S.me);if(j>=0)st.splice(j,1)}save();render();return}
+ if(d.act==='simready'){const nb=nextBeat();if(!nb||!manage())return;S.ready=S.ready||{};const add=readyRoster().filter((p,i)=>i%3!==2).map(p=>p.n);S.ready[nb.id]=[...new Set([...(S.ready[nb.id]||[]),...add])];if(S.readyStale&&S.readyStale[nb.id])S.readyStale[nb.id]=S.readyStale[nb.id].filter(x=>!add.includes(x));save();render();return}
  if(d.act==='code-new'){if(!isMgr()){S.toast='Only the event manager can create an event code.';render();return}
   if(!ST.events){S.toast='Event codes need store.js. Reload the app.';render();return}
   if(S.eventCode)ST.events.close(S.eventCode);const ev=ST.events.create({name:'Sample Anniversary Gala',by:S.me});S.eventCode=ev.code;S.toast=`Event code ${ev.code} created.`;save();render();return}
@@ -883,12 +891,12 @@ document.addEventListener('click',e=>{
  if(d.act==='late-preview'){S.lateDraft.preview=true;save();render();return}
  if(d.act==='late-cancel'){S.lateDraft.preview=false;save();render();return}
  if(d.act==='late-apply'){const P=latePlan();if(!P.changes.length)return;
-  for(const c of P.changes){const b=beat(c.id);b.t=c.to;b.moved=(b.moved||0)+P.mins}
+  for(const c of P.changes){const b=beat(c.id);b.t=c.to;b.moved=(b.moved||0)+P.mins}markReadyStale(P.changes.map(c=>c.id));
   const id='late-'+(++S.nid);S.late.push({id,at:S.clock,mins:P.mins,reason:S.lateDraft.reason,note:S.lateDraft.note.trim(),by:S.me,changes:P.changes});
   S.updates.push({at:S.clock,text:`Running ${P.mins} min late (${S.lateDraft.reason}). ${P.changes.length} beats moved; crew notified.`});
   pushOut('late',`Running ${P.mins} min late`,P.changes.map(c=>`${c.label||c.id}: ${fmt(c.from)} → ${fmt(c.to)}`).join('\n')+'\nOpen Showcall and tap Got it.','warn');S.lateDraft={mins:P.mins,reason:S.lateDraft.reason,note:'',preview:false};retime();tick();S.cue=id;save();render();buzz();return}
  if(d.act==='late-undo'){const L=[...S.late].reverse().find(x=>!x.undo&&!x.reverted);if(!L)return;
-  for(const c of L.changes){const b=beat(c.id);if(b){b.t-=L.mins;b.moved=(b.moved||0)-L.mins}}L.reverted=true;
+  for(const c of L.changes){const b=beat(c.id);if(b){b.t-=L.mins;b.moved=(b.moved||0)-L.mins}}markReadyStale(L.changes.map(c=>c.id));L.reverted=true;
   const id='late-'+(++S.nid);S.late.push({id,at:S.clock,mins:L.mins,undo:true,reason:'',note:'',by:S.me,changes:L.changes.map(c=>({...c,from:c.to,to:c.from}))});
   S.updates.push({at:S.clock,text:`Undid the +${L.mins} min delay; crew notified.`});retime();tick();S.cue=id;save();render();buzz();return}
  if(d.os){S.os=d.os;save();render();return}

@@ -2,7 +2,8 @@
      python3 -m http.server 8765 &      (serve the folder)
      node tests/smoke.js                (needs Playwright: npm i -D playwright, or puppeteer-core with CHROME=/path)
    Checks: no page errors on all four pages, Live Mode, event codes, store.js, running late, crew locator,
-   quotes, payroll export, BEO Studio, Ready taps, skip links and focus, no sideways scroll at 390 px and 1300 px,
+   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, proposal with signature lines), payroll export, BEO Studio, Ready taps,
+   chat, tasks, games, watch voice, owner portal sections, website request form, skip links and focus, no sideways scroll at 390 px and 1300 px,
    and Live Mode on a 1024 x 768 landscape tablet. Exit code 1 on any failure. */
 const BASE = process.env.BASE || 'http://localhost:8765/';
 let pw;
@@ -32,6 +33,11 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     await p.goto(BASE + 'index.html'); await p.waitForTimeout(300);
     ok('website loads' + W, await p.title());
     ok('website no sideways scroll' + W, await noSideScroll(p));
+    await p.click('#reqform button[type=submit]');
+    ok('request form: asks for missing details' + W, /name, company and a work email/.test(await p.locator('#done').innerText()));
+    await p.fill('#reqform [name=name]', 'Sample Person'); await p.fill('#reqform [name=company]', 'Sample Co'); await p.fill('#reqform [name=email]', 'person@example.com');
+    await p.click('#reqform button[type=submit]');
+    ok('request form: nothing sent without an endpoint, shows copy text' + W, /hasn't been sent/.test(await p.locator('#done').innerText()) && /Sample Co/.test(await p.locator('#done').innerText()));
 
     // App: store.js present
     await p.goto(BASE + 'app.html'); await p.waitForTimeout(300);
@@ -93,9 +99,9 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('special advances' + W, (await state(p, 'em-v2-crew-watch')).specials[0].status === 1);
     ok('late Got it in live' + W, await p.locator('.live [data-ack]').count());
     // Ready tap: managers see the count and who isn't ready
-    ok('manager sees ready count in live' + W, await p.locator('.live .lrdy .st', { hasText: /of \d+ ready/ }).count());
+    ok('manager sees ready count in live' + W, await p.locator('.live .lrdy .ph .st', { hasText: /of \d+ ready/ }).count());
     await p.click('[data-act=simready]');
-    ok('demo crew taps fill ready list' + W, /[1-9]\d* of \d+ ready/.test(await p.locator('.live .lrdy .st').textContent()));
+    ok('demo crew taps fill ready list' + W, /[1-9]\d* of \d+ ready/.test(await p.locator('.live .lrdy .ph .st').textContent()));
     await p.click('[data-act=live-off]');
     ok('focus returns to Open Live Mode' + W, await p.evaluate(() => document.activeElement && document.activeElement.dataset.act === 'live-on'));
     ok('planner no sideways scroll' + W, await noSideScroll(p));
@@ -110,6 +116,27 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('crew does not see others\' names' + W, (await p.locator('.live .lrdy .names').count()) === 0);
     await p.click('[data-act=ready]');
     ok('crew Ready undo' + W, !(await danaReady()));
+    // Ready carries over when Running late moves the beat, flagged until reconfirmed; managers see team counts
+    await p.click('[data-act=ready]');
+    await p.click('[data-act=live-off]');
+    await p.click('[data-lay=planner]');
+    await p.click('[data-latemin="10"]').catch(() => {});
+    await p.click('[data-act=late-preview]'); await p.click('[data-act=late-apply]');
+    const rs = await state(p, 'em-v2-crew-watch');
+    ok('Ready carries over after Running late' + W, Object.values(rs.ready || {}).some(v => v.includes('Dana')));
+    ok('Ready tap flagged as before the delay' + W, Object.values(rs.readyStale || {}).some(v => v.includes('Dana')));
+    await p.click('[data-act=live-on]');
+    ok('manager sees ready by team' + W, (await p.locator('.live .lrdy .teams .st', { hasText: /^Team [AB]: \d+ of \d+$/ }).count()) === 2);
+    ok('manager sees who tapped before the delay' + W, await p.locator('.live .lrdy .names', { hasText: 'Tapped before the delay' }).count());
+    await p.click('[data-act=live-off]');
+    ok('Now card shows team counts' + W, await p.evaluate(() => [...document.querySelectorAll('.now .muted')].some(e => /Team A \d+\/\d+ · Team B \d+\/\d+/.test(e.textContent))), await p.evaluate(() => [...document.querySelectorAll('.now .muted')].map(e => e.textContent).join(' | ')));
+    await p.click('[data-lay=floor]'); await p.selectOption('#me', 'Dana'); await p.click('[data-act=live-on]');
+    ok('crew asked to reconfirm after delay' + W, await p.locator('[data-act=ready]', { hasText: 'Still ready after the delay' }).count());
+    await p.click('[data-act=ready]');
+    const rs2 = await state(p, 'em-v2-crew-watch');
+    ok('reconfirm keeps Ready and clears the flag' + W, await danaReady() && !Object.values(rs2.readyStale || {}).some(v => v.includes('Dana')));
+    await p.click('[data-act=ready]');
+    ok('Ready undo after reconfirm' + W, !(await danaReady()));
     if (width >= 960) ok('live two columns on wide landscape' + W, await p.evaluate(() => getComputedStyle(document.querySelector('main.live')).display === 'grid' && document.querySelector('.lspc').getBoundingClientRect().left > innerWidth / 2 - 40));
     else ok('live one column on phone' + W, await p.evaluate(() => getComputedStyle(document.querySelector('main.live')).display === 'flex'));
     await p.click('[data-act=live-off]');
@@ -127,6 +154,55 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('crew locator: clock in + opt-in share' + W, s2.onClock.Dana === true && s2.sharing.Dana === true);
     ok('crew map renders' + W, await p.locator('svg.map, .map').count());
 
+    // Crew chat: send a message, react to one
+    await p.click('[data-tab=chat]');
+    const msgsBefore = (await state(p, 'em-v2-crew-watch')).msgs.length;
+    await p.fill('#draft', 'Smoke test: table 12 needs water');
+    await p.click('#cform button[type=submit]');
+    const sc = await state(p, 'em-v2-crew-watch');
+    ok('chat sends a message' + W, sc.msgs.length === msgsBefore + 1 && sc.msgs.some(m => m.who === 'Dana' && m.text === 'Smoke test: table 12 needs water'));
+    ok('chat message shows' + W, await p.locator('#msgs .msg.me', { hasText: 'table 12 needs water' }).count());
+    const re = p.locator('[data-re]').first();
+    if (await re.count()) { const k = await re.getAttribute('data-re'); await re.click(); ok('chat reaction' + W, await p.locator(`[data-re="${k}"][aria-pressed=true]`).count()); }
+    ok('crew cannot see managers channel' + W, (await p.locator('[data-ch=mgr]').count()) === 0);
+    ok('chat no sideways scroll' + W, await noSideScroll(p));
+
+    // Tasks: crew can't create; crew can mark done; manager can create
+    await p.click('[data-tab=tasks]');
+    ok('crew has no new-task form' + W, (await p.locator('#tform').count()) === 0);
+    const done = p.locator('[data-done]').first();
+    if (await done.count()) { const id = +(await done.getAttribute('data-done')); await done.click(); ok('crew marks a task done' + W, (await state(p, 'em-v2-crew-watch')).tasks.find(x => x.id === id).done === true); }
+    await p.fill('#iT', 'Smoke test idea: label the ice bins'); await p.click('#iform button[type=submit]');
+    ok('idea from the floor saves' + W, (await state(p, 'em-v2-crew-watch')).ideas.some(i => i.text === 'Smoke test idea: label the ice bins'));
+    await p.selectOption('#me', 'Avery');
+    ok('manager sees new-task form' + W, await p.locator('#tform').count());
+    await p.fill('#tT', 'Smoke test task'); await p.click('#tform button[type=submit]');
+    ok('manager creates a task' + W, (await state(p, 'em-v2-crew-watch')).tasks.some(x => x.title === 'Smoke test task' && x.by === 'Avery'));
+    await p.selectOption('#me', 'Dana');
+
+    // Games: answer a trivia question, move on
+    await p.click('[data-tab=games]');
+    await p.locator('[data-ans]').first().click();
+    ok('trivia answer recorded' + W, (await state(p, 'em-v2-crew-watch')).ans !== null);
+    ok('trivia shows result' + W, await p.locator('text=/Correct\. 5 points\.|Not quite/').count());
+    const qi0 = (await state(p, 'em-v2-crew-watch')).qi;
+    await p.click('[data-act=nextq]');
+    ok('trivia next question' + W, (await state(p, 'em-v2-crew-watch')).qi === qi0 + 1);
+
+    // Watch voice: answers only from the record, never says codes
+    await p.click('[data-tab=watch]');
+    await p.click(`[data-say="What's next?"]`);
+    const v1 = (await state(p, 'em-v2-crew-watch')).voice.filter(v => v.who === 'Dana').pop();
+    ok('watch voice answers a phrase' + W, v1 && v1.q === "What's next?" && v1.a.length > 3);
+    await p.click('[data-say="Parking code?"]');
+    const v2 = (await state(p, 'em-v2-crew-watch')).voice.filter(v => v.who === 'Dana').pop();
+    ok('watch voice never says codes' + W, v2 && /never spoken/.test(v2.a) && !/\d{3,}/.test(v2.a));
+    await p.fill('#vq', 'What is the meaning of life?'); await p.click('#vform button[type=submit]');
+    const v3 = (await state(p, 'em-v2-crew-watch')).voice.filter(v => v.who === 'Dana').pop();
+    ok('watch voice does not guess' + W, v3 && /won't guess/.test(v3.a));
+    ok('watch face shows' + W, await p.locator('.watch').count());
+    ok('watch no sideways scroll' + W, await noSideScroll(p));
+
     // Owner portal: quotes + payroll export
     await p.goto(BASE + 'owner.html#quotes'); await p.waitForTimeout(300);
     ok('owner store ok' + W, await p.evaluate(() => !!window.ShowcallStore));
@@ -134,6 +210,47 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     await p.click('#qsave');
     ok('quote saves' + W, ((await state(p, 'showcall-owner')).quotes || []).length > 0);
     ok('owner no sideways scroll' + W, await noSideScroll(p));
+
+    // Quote builder: menu items from BEO templates, proposal with signature lines, carried into BEO Studio
+    ok('templates.js shared with owner portal' + W, await p.evaluate(() => !!window.ShowcallTemplates && !!ShowcallTemplates.gala));
+    await p.selectOption('#qmenufrom', 'tpl:gala');
+    const qm1 = ((await state(p, 'showcall-owner')).qd.menu || []);
+    ok('quote menu: items added from gala template' + W, qm1.length === 6, String(qm1.length));
+    ok('quote menu: names copied as written' + W, qm1.some(m => m.n === 'Moroccan chickpea cake, tomato & arugula salad') && qm1.find(m => m.n === 'Garden salad').t.join() === 'V,GF');
+    await p.selectOption('#qmenufrom', 'tpl:gala');
+    ok('quote menu: no duplicates on re-add' + W, ((await state(p, 'showcall-owner')).qd.menu || []).length === 6);
+    await p.click('[data-qmidel="0"]');
+    ok('quote menu: remove an item' + W, ((await state(p, 'showcall-owner')).qd.menu || []).length === 5);
+    await p.click('#qmenuadd'); await p.keyboard.type('Late-night sliders');
+    ok('quote menu: add a custom item (keeps focus)' + W, ((await state(p, 'showcall-owner')).qd.menu || []).some(m => m.n === 'Late-night sliders'));
+    await p.click('#qprop');
+    const prop = p.locator('#qpropdoc');
+    ok('proposal preview renders' + W, await prop.count());
+    ok('proposal lists the menu' + W, await prop.locator('li', { hasText: 'Thyme roasted chicken' }).count() && await prop.locator('li', { hasText: 'Late-night sliders' }).count());
+    ok('proposal has client + company signature lines' + W, (await prop.locator('.qsig').count()) === 2 && (await prop.locator('.qsig .sl').count()) === 6);
+    ok('proposal hides cost and margin' + W, !/margin|estimated cost|internal/i.test(await prop.innerText()));
+    ok('proposal no sideways scroll' + W, await noSideScroll(p));
+    await p.fill('#qco', 'Sample Catering Co');
+    await p.click('#qprop');
+    ok('proposal uses company name' + W, await p.locator('#qpropdoc .qco', { hasText: 'Sample Catering Co' }).count());
+    await p.evaluate(() => { window.print = () => { window.__printed = document.querySelector('#qprintbox .qsigs') ? 1 : 0; }; });
+    await p.click('#qprint'); await p.waitForTimeout(150);
+    ok('print proposal builds signature page' + W, await p.evaluate(() => window.__printed === 1));
+    await p.click('#qsave'); await p.click('#qaccept');
+    ok('accepted quote keeps its menu for BEO' + W, ((await state(p, 'showcall-owner')).quoteToBeo.menu || []).length === 6);
+    await p.goto(BASE + 'beo.html'); await p.waitForTimeout(300);
+    const qno = (await state(p, 'showcall-owner')).quoteToBeo.no;
+    await p.selectOption('#fromquote', String(qno)); await p.waitForTimeout(200);
+    const bm = ((await state(p, 'showcall-beo')) || {}).menu || [];
+    ok('BEO from quote uses the quote menu' + W, bm.length === 6 && bm.some(m => m[0] === 'Late-night sliders') && (bm.find(m => m[0] === 'Dessert station') || [])[2] === 150 && (bm.find(m => m[0] === 'Thyme roasted chicken') || [])[2] === 75, JSON.stringify(bm.map(m => [m[0], m[2]])));
+    ok('BEO from quote: special-plate count kept small' + W, (bm.find(m => /chickpea/.test(m[0])) || [])[2] === 1);
+    await p.goto(BASE + 'owner.html#quotes'); await p.waitForTimeout(200);
+
+    // Owner portal: every section opens
+    for (const s of ['overview', 'profit', 'events', 'aisales', 'sales', 'people', 'payroll', 'finance', 'legal', 'security', 'integrations', 'approvals', 'governance']) {
+      await p.goto(BASE + 'owner.html#' + s); await p.waitForTimeout(80);
+      ok(`owner section ${s} shows` + W, await p.evaluate(s => { const el = document.getElementById('s-' + s); return !!el && el.offsetParent !== null && !!el.querySelector('h1'); }, s));
+    }
     await p.goto(BASE + 'owner.html#payroll'); await p.waitForTimeout(300);
     await p.click('#payapprove');
     const dl = p.waitForEvent('download', { timeout: 3000 }).catch(() => null);

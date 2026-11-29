@@ -95,22 +95,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  </div>
 </main>
 <script src="store.js"></script>
+<script src="templates.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='showcall-beo';const TAGS=['V','VG','GF','DF','CN','CE','CSY','CS'];
 const PRICE={Plated:78,Buffet:52,Stations:64,'Cocktail reception':38},RATIO={Plated:20,Buffet:30,Stations:25,'Cocktail reception':35};
-const TEMPLATES={
- gala:{name:'Sample Anniversary Gala',client:'Sample Client',date:'2027-03-07',venue:'Downtown Venue · Grand Hall',guests:400,style:'Plated',overage:5,uniform:'Formal',servers:20,chefs:8,managers:2,arrive:'14:45',entrance:'Side entrance',parking:'Venue garage (validation in vault)',markers:'cow = beef, chix = chicken, carrot = veg',notes:'Respectful, quiet, efficient — presentations during dinner.',
-  beats:[['18:00','Guests arrive · stations open',0],['18:45','Invite guests to seats',0],['19:05','Salad course',0],['19:25','Documentary',1],['19:45','Clear salads · dinner service',0],['20:00','Dessert station opens',0],['21:15','Closing speech',1],['22:00','Guest departure',0]],
-  menu:[['Garden salad','Salad',400,['V','GF'],''],['Sirloin filet, herb butter, red wine demi','Entree',180,['GF'],''],['Thyme roasted chicken','Entree',200,['GF'],''],['Vegetable ravioli, tomato cream','Entree',18,['V'],''],['Moroccan chickpea cake, tomato & arugula salad','Entree',1,['VG','GF'],'1 vegetarian entree free from tomatoes and nuts'],['Dessert station','Dessert',400,['V','CE'],'']],
-  specs:['1 vegetarian entree free from tomatoes and nuts','2 nut free salads']},
- wedding:{name:'Wedding reception',client:'',date:'',venue:'',guests:180,style:'Plated',overage:3,uniform:'Formal',servers:9,chefs:4,managers:1,arrive:'14:00',entrance:'',parking:'',markers:'cow = beef, chix = chicken, carrot = veg',notes:'',
-  beats:[['17:00','Ceremony',0],['17:30','Cocktail hour',0],['18:30','Grand entrance & toasts',1],['18:45','Salad course',0],['19:15','Dinner service',0],['20:00','First dance & cake cutting',1],['22:30','Last call',0],['23:00','Guest departure',0]],
-  menu:[['Mixed greens salad','Salad',180,['V','GF','DF'],''],['Braised short rib','Entree',100,['GF'],''],['Herb chicken','Entree',75,['GF','DF'],''],['Wild mushroom risotto','Entree',5,['V','GF'],''],['Wedding cake (client provided)','Dessert',180,[],'']],specs:[]},
- corporate:{name:'Corporate holiday party',client:'',date:'',venue:'',guests:220,style:'Stations',overage:5,uniform:'Black & white',servers:9,chefs:4,managers:1,arrive:'15:30',entrance:'',parking:'',markers:'',notes:'',
-  beats:[['18:00','Doors · bar & stations open',0],['19:00','CEO remarks',1],['19:15','Stations refreshed',0],['21:30','Last call',0],['22:00','Guest departure',0]],
-  menu:[['Carving station','Station',220,['GF','DF'],''],['Pasta station','Station',220,['V'],''],['Dessert bites','Dessert',660,['V','CE','CN'],'']],specs:[]}};
+const TEMPLATES=window.ShowcallTemplates;
 const ST=window.ShowcallStore||{get:(k,f)=>{try{const r=localStorage.getItem(k);return r==null?f:JSON.parse(r)}catch(e){return f}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},events:null,status:()=>({adapter:'local',cloud:'not set up',pending:0})};
 let B=ST.get(KEY,null);
 if(!B)B=JSON.parse(JSON.stringify(TEMPLATES.gala));
@@ -174,7 +165,9 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   const st={plated:'Plated',buffet:'Buffet',stations:'Stations',cocktail:'Stations'}[q.style]||'Plated';
   B=JSON.parse(JSON.stringify(TEMPLATES[/wedding/i.test(q.name)?'wedding':/corporate|holiday/i.test(q.name)?'corporate':'gala']));
   const cr=q.crew||{};Object.assign(B,{name:q.name||'New event',client:q.client||'',date:q.date||'',venue:'',guests:+q.guests||B.guests,style:st,specs:[],final:false,servers:(cr.server||0)+(cr.runner||0)||B.servers,chefs:cr.chef||B.chefs,managers:cr.captain||B.managers,notes:'From accepted quote Q-'+q.no+(q.v>1?' v'+q.v:'')+'. '+(q.notes||'')});
-  B.menu.forEach(m=>m[4]='');fillForm();$('#msg').innerHTML='<p class="note">Filled from the accepted quote: guests, style and crew. Add the menu items and each dietary special word for word'+((q.diet||[]).length?' (the inquiry mentioned: '+esc(q.diet.join(', '))+')':'')+'.</p>';return}
+  const qm=(q.menu||[]).filter(m=>m&&m.n&&String(m.n).trim()),G=+B.guests||0;
+  if(qm.length)B.menu=qm.map(m=>[String(m.n),m.c||'Entree',m.s?Math.max(1,Math.round(m.s*G)):G,Array.isArray(m.t)?m.t.slice():[],'']);
+  B.menu.forEach(m=>m[4]='');fillForm();$('#msg').innerHTML='<p class="note">Filled from the accepted quote: guests, style, crew'+(qm.length?' and the '+qm.length+' menu items on it (counts scaled to the guest count; check them)':'')+'. '+(qm.length?'Add':'Add the menu items and')+' each dietary special word for word'+((q.diet||[]).length?' (the inquiry mentioned: '+esc(q.diet.join(', '))+')':'')+'.</p>';return}
  if(t.id==='fromlead'&&t.value){const l=leads().find(x=>x.id==t.value);if(!l)return;const tx=l.text;
   const n=(tx.match(/(\d{2,4})\s*(guests|people|employees|attendees)/i)||[])[1],st=/plated/i.test(tx)?'Plated':/station/i.test(tx)?'Stations':/buffet/i.test(tx)?'Buffet':'Plated';
   const diet=(tx.match(/[^.]*\b(vegan|vegetarian|gluten[- ]free|nut allergy|dairy[- ]free|allerg\w*)[^.]*\./gi)||[]).map(x=>x.trim());

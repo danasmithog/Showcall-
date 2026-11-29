@@ -56,6 +56,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 button{font:500 14.5px var(--fb);min-height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
 button.pri{background:var(--gold);color:var(--on);border-color:var(--gold)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--gold);color:#1a1408;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}.skip:focus{top:12px}#main:focus{outline:none}
 button[disabled]{opacity:.5;cursor:not-allowed}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:34px;border-radius:99px;font-size:13.5px}
@@ -97,11 +98,19 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 .qgbb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .qopt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px}
 .qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt h3{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
+.qmenu{display:grid;gap:6px;margin-top:6px}.qmi{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em auto;gap:6px;align-items:center}.qmi .qtags{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
+.qprop{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:12px;padding:22px;font:15px/1.5 Georgia,'Times New Roman',serif;display:grid;gap:14px}
+.qprop h2,.qprop h3{color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;margin:0}.qprop h2{font-size:26px}.qprop h3{font-size:17px;border-bottom:1px solid #ccc;padding-bottom:3px}
+.qprop .qph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.qprop .qco{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.qprop dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:0}.qprop dt{color:#555}.qprop dd{margin:0}
+.qprop table{width:100%;border-collapse:collapse}.qprop td{padding:4px 0;border-bottom:1px solid #e3e3e3;vertical-align:top;color:#1a1a1a}.qprop td.r{text-align:right;white-space:nowrap;padding-left:10px}.qprop small{color:#555}.qprop .tot td{border-top:2px solid #1a1a1a;border-bottom:0;font-weight:700}
+.qprop ul{margin:0;padding-left:20px}.qprop .course{font-weight:700;margin-top:4px}.qprop .legend{font-size:12.5px;color:#555}
+.qsigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;break-inside:avoid;page-break-inside:avoid}.qsig{display:grid;gap:16px}.qsig b{font-size:14px}.qsig .sl{display:grid;gap:2px}.qsig .sl span{border-bottom:1px solid #1a1a1a;height:30px}.qsig .sl small{font-size:12px;color:#555}
 .qpre{white-space:pre-wrap;background:var(--soft);border-radius:9px;padding:10px;font-size:13.5px}
 a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 #qprintbox{display:none}
-@media print{body.qprinting>*:not(#qprintbox){display:none!important}body.qprinting #qprintbox{display:block;color:#000;background:#fff;font:14px/1.5 Georgia,serif}body.qprinting #qprintbox pre{white-space:pre-wrap;font:14px/1.6 Georgia,serif}}
-@media (max-width:640px){.qform,.qcrew,.qbook{grid-template-columns:repeat(2,minmax(0,1fr))}.qgbb{grid-template-columns:minmax(0,1fr)}}
+@media print{body.qprinting>*:not(#qprintbox){display:none!important}body.qprinting{background:#fff!important}body.qprinting #qprintbox{display:block;color:#000;background:#fff}body.qprinting #qprintbox .qprop{border:0;padding:0;border-radius:0}body.qprinting .qsigs{grid-template-columns:1fr 1fr}@page{margin:18mm}}
+@media (max-width:640px){.qmi{grid-template-columns:minmax(0,1fr) auto auto;padding-bottom:6px;border-bottom:1px solid var(--line)}.qmi input{grid-column:1/-1}#qmenu .qstart select{flex-basis:100%}.qsigs{grid-template-columns:minmax(0,1fr)}.qprop{padding:16px}.qform,.qcrew,.qbook{grid-template-columns:repeat(2,minmax(0,1fr))}.qgbb{grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
@@ -263,6 +272,8 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
      <label>Discount %<input data-q="disc" type="number" min="0" max="50" step="1"></label>
     </div>
     <div class="qadd" id="qaddons"></div>
+    <h3 style="margin:6px 0 0">Menu on the proposal <small class="muted">(item names for the client; the price comes from the menu tier)</small></h3>
+    <div id="qmenu"></div>
     <h3 style="margin:6px 0 0">Crew <small class="muted">(suggested from guest count; edit any number)</small></h3>
     <div id="qcrew"></div>
     <label style="display:grid;gap:4px">Notes for the client<textarea data-q="notes" rows="2" style="font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px"></textarea></label>
@@ -270,7 +281,7 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    <div class="card" id="qout"></div>
   </div>
   <div class="card"><div class="ph"><h2>Good · better · best</h2><span class="src sample" style="margin:0">From your price book</span></div><p class="muted" style="margin:0">The same event at each menu tier. Clients often pick the middle one; showing all three lets them choose.</p><div id="qgbb" class="qgbb"></div></div>
-  <div class="card"><div class="ph"><h2>Saved quotes</h2><button id="qcsv" class="sm">Export CSV</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Event</th><th>Date</th><th class="r">Guests</th><th class="r">Total</th><th class="r">Margin</th><th>Status</th><th>Valid until</th><th></th></tr></thead><tbody id="qlist"></tbody></table></div><div id="qmsg"></div></div>
+  <div class="card"><div class="ph"><h2>Saved quotes</h2><button id="qcsv" class="sm">Export CSV</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Event</th><th>Date</th><th class="r">Guests</th><th class="r">Total</th><th class="r">Margin</th><th>Status</th><th>Valid until</th><th><span class="sr">Open</span></th></tr></thead><tbody id="qlist"></tbody></table></div><div id="qmsg"></div></div>
   <div class="card"><div class="ph"><h2>Price book</h2><span class="src sample" style="margin:0">Sample prices — set your own</span></div><p class="muted" style="margin:0">Every quote is priced from this table. Change a number and every open quote re-prices. Costs stay internal; clients never see them.</p><div id="qbook"></div><div class="chips"><button id="qbookreset" class="sm">Reset to sample prices</button></div></div>
   <div class="card scroll"><div class="ph"><h2>Quoting tools to connect</h2><span class="src real" style="margin:0">Researched Nov 22, 2026</span></div>
    <table><thead><tr><th>Tool</th><th>What it adds</th><th>Price (as listed)</th><th>Status</th></tr></thead><tbody>
@@ -405,6 +416,7 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
 </div>
 
 <script src="store.js"></script>
+<script src="templates.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -714,7 +726,7 @@ renderTools();renderApprovals();route();
 /* ---- Quotes ---- */
 
 S.quotes=S.quotes||[];S.qn=S.qn||1000;
-const QDEF=()=>({no:null,v:0,name:'',client:'',date:'',guests:150,style:'plated',tier:'premium',bar:'standard',hours:5,disc:0,notes:'',addons:{passed:true},crew:null,lead:null,budget:null,diet:[],status:'Draft'});
+const QDEF=()=>({no:null,v:0,name:'',client:'',date:'',guests:150,style:'plated',tier:'premium',bar:'standard',hours:5,disc:0,notes:'',addons:{passed:true},menu:[],crew:null,lead:null,budget:null,diet:[],status:'Draft'});
 S.qd=S.qd||QDEF();save();
 function qSuggestCrew(q){const g=+q.guests||0,ratio={plated:12,buffet:25,stations:20,cocktail:30}[q.style];
  return {captain:1+Math.floor(g/250),server:Math.ceil(g/ratio),runner:Math.ceil(g/(q.style==='plated'?40:60)),bartender:q.bar==='none'?0:Math.ceil(g/75),chef:Math.max(1,Math.ceil(g/50))}}
@@ -739,12 +751,47 @@ function qFlags(q,c){const B=S.qbook,f=[];
  return f}
 function qClientText(q,c){const lines=c.lines.map(l=>`  ${l.t} (${l.d}): ${QM(l.a)}`).join('\n');const B=S.qbook;
  const until=new Date(Date.now()+B.valid*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
- return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.`}
+ const M=(q.menu||[]).filter(m=>m.n&&m.n.trim()),menu=M.length?'Menu\n'+QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`  ${k}\n`+M.filter(m=>m.c===k).map(m=>`    ${m.n}${m.t&&m.t.length?' ('+m.t.join(', ')+')':''}`).join('\n')).join('\n')+'\n\n':'';
+ return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${menu}${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.`}
+/* Menu items on a quote come from the shared BEO templates (templates.js) or the BEO Studio draft.
+   Stored as {n: item name, c: course, t: dietary tags, s: share of guests (for BEO counts)}. Names are copied as written. */
+const QCOURSES=['Salad','Entree','Station','Dessert','Beverage'];
+const QTAGS='V Vegetarian · VG Vegan · GF Gluten Free · DF Dairy Free · CN Contains Nuts · CE Contains Egg · CSY Contains Soy · CS Contains Sesame';
+function qMenuSources(){const T=window.ShowcallTemplates||{},N=window.ShowcallTemplateNames||{},out=[];
+ Object.keys(T).forEach(k=>out.push({id:'tpl:'+k,label:`${N[k]||k} (${T[k].menu.length} items)`,guests:+T[k].guests||0,menu:T[k].menu}));
+ const d=ST.get('showcall-beo',null);if(d&&Array.isArray(d.menu)&&d.menu.length)out.push({id:'beo',label:`BEO Studio draft${d.name?' · '+d.name:''} (${d.menu.length} items)`,guests:+d.guests||0,menu:d.menu});
+ return out}
+function qAddMenuFrom(id){const src=qMenuSources().find(s=>s.id===id);if(!src)return 0;const q=S.qd;q.menu=q.menu||[];let n=0;
+ src.menu.forEach(m=>{const name=String(m[0]||'');if(!name.trim()||q.menu.some(x=>x.n===name))return;
+  q.menu.push({n:name,c:QCOURSES.includes(m[1])?m[1]:'Entree',t:Array.isArray(m[3])?m[3].slice():[],s:src.guests&&+m[2]?Math.min(1,+m[2]/src.guests):null});n++});
+ save();return n}
+function qDocNo(q){return q.no?'Q-'+q.no+(q.v>1?' v'+q.v:''):'Draft'}
+function qProposalHTML(q,c){const B=S.qbook,co=(S.qprop&&S.qprop.company)||'Your Catering Company';
+ const fd=d=>new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ const until=fd(Date.now()+B.valid*864e5),M=(q.menu||[]).filter(m=>m.n&&m.n.trim());
+ const style={plated:'Plated dinner',buffet:'Buffet',stations:'Stations',cocktail:'Cocktail reception'}[q.style]||q.style;
+ const menu=M.length?QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`<div class="course">${esc(k)}</div><ul>${M.filter(m=>m.c===k).map(m=>`<li>${esc(m.n)}${m.t&&m.t.length?` <small>(${m.t.map(esc).join(', ')})</small>`:''}</li>`).join('')}</ul>`).join('')+(M.some(m=>m.t&&m.t.length)?`<p class="legend">${QTAGS}</p>`:''):`<p>${esc(c.lines[0].t)}. Menu selections to be confirmed.</p>`;
+ const sig=(who,lines)=>`<div class="qsig"><b>${who}</b>${lines.map(l=>`<div class="sl"><span></span><small>${l}</small></div>`).join('')}</div>`;
+ return `<article class="qprop" id="qpropdoc" aria-label="Proposal">
+ <div class="qph"><div><div class="qco">${esc(co)}</div><h2>${esc(q.name||'Event proposal')}</h2></div><div style="text-align:right"><b>Proposal ${esc(qDocNo(q))}</b><br><small>Prepared ${fd(Date.now())}<br>Valid until ${until}</small></div></div>
+ <div class="qps"><h3>Event</h3><dl>${q.client?`<dt>Client</dt><dd>${esc(q.client)}</dd>`:''}<dt>Date</dt><dd>${q.date?new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'To be confirmed'}</dd><dt>Guests</dt><dd>${esc(q.guests)}</dd><dt>Service</dt><dd>${esc(style)}, ${esc(q.hours)} hours</dd></dl></div>
+ <div class="qps"><h3>Menu</h3>${menu}</div>
+ <div class="qps"><h3>Pricing</h3><table><tbody>${c.lines.map(l=>`<tr><td>${esc(l.t)}<br><small>${esc(l.d)}</small></td><td class="r">${QM(l.a)}</td></tr>`).join('')}
+ ${c.disc?`<tr><td>Discount (${q.disc}%)</td><td class="r">−${QM(c.disc)}</td></tr>`:''}<tr><td>Service charge (${B.service}% of food, bar &amp; add-ons)</td><td class="r">${QM(c.svc)}</td></tr><tr><td>Sales tax (${B.tax}%)</td><td class="r">${QM(c.tax)}</td></tr>
+ <tr class="tot"><td>Total <small>(about ${QM(c.per)} per guest)</small></td><td class="r">${QM(c.total)}</td></tr></tbody></table></div>
+ ${q.notes?`<div class="qps"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">${esc(q.notes)}</p></div>`:''}
+ <div class="qps"><h3>Terms</h3><ul><li>A deposit of ${B.deposit}% (${QM(c.deposit)}) reserves the date. The balance is due before the event as agreed in your contract.</li><li>Final pricing is confirmed with your guaranteed guest count.</li><li>This proposal is valid until ${until}.</li><li>Please tell us about every allergy and dietary need in writing; we copy them onto the event order word for word.</li></ul></div>
+ <div class="qps" style="break-inside:avoid;page-break-inside:avoid"><h3>Acceptance</h3><p style="margin:0 0 12px">To accept, sign and date below and return a copy with your deposit.</p>
+ <div class="qsigs">${sig('Client',['Signature','Printed name and title','Date'])}${sig(esc(co),['Signature','Printed name and title','Date'])}</div></div>
+ </article>`}
 function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
  const L=(S.leads||[]);$('#qfromlead').innerHTML='<option value="">Start from an inquiry…</option>'+L.map(l=>`<option value="${l.id}">#${l.id} · ${esc(l.text.slice(0,50))}…</option>`).join('');
  document.querySelectorAll('[data-q]').forEach(el=>{if(document.activeElement!==el)el.value=q[el.dataset.q]??''});
  $('#qno').textContent=q.no?`Q-${q.no}${q.v>1?' v'+q.v:''} · ${q.status}`:'New quote · not saved';
  $('#qaddons').innerHTML=B.addons.map(([id,label,p])=>`<label class="chk"><input type="checkbox" data-qadd="${id}" ${q.addons&&q.addons[id]?'checked':''}>${esc(label)} <small class="muted">${QM(p)}/guest</small></label>`).join('');
+ const M=q.menu||[],srcs=qMenuSources();
+ $('#qmenu').innerHTML=`<div class="qstart" style="margin-top:4px"><select id="qmenufrom" aria-label="Add menu items from a BEO template"><option value="">Add items from a BEO template…</option>${srcs.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join('')}</select><button class="sm" id="qmenuadd">Add an item</button>${M.length?'<button class="sm" id="qmenuclear">Clear menu</button>':''}</div>
+  ${M.length?`<div class="qmenu">${M.map((m,i)=>`<div class="qmi"><input data-qmi="${i}|n" value="${esc(m.n)}" aria-label="Menu item ${i+1}"><select data-qmi="${i}|c" aria-label="Course for menu item ${i+1}">${QCOURSES.map(k=>`<option${k===m.c?' selected':''}>${k}</option>`).join('')}</select><span class="qtags" title="Dietary tags from the template">${m.t&&m.t.length?m.t.map(esc).join(' '):'—'}</span><button class="sm" data-qmidel="${i}" aria-label="Remove menu item ${i+1}">✕</button></div>`).join('')}</div>`:'<p class="note" style="margin:4px 0 0">No menu items yet. The proposal lists the menu tier until you add some.</p>'}`;
  const sug=qSuggestCrew(q),cr=q.crew||sug;
  $('#qcrew').innerHTML=`<div class="qcrew">${B.roles.map(([id,label])=>`<label>${esc(label)}<input type="number" min="0" step="1" data-qcrew="${id}" value="${cr[id]||0}"></label>`).join('')}</div><p class="note" style="margin:4px 0 0">${c.heads} crew × ${c.hrs} h (event hours plus 3 h setup and breakdown).${q.crew?' <button class="sm" id="qcrewreset">Use suggested crew</button>':''}</p>`;
  const fl=qFlags(q,c);
@@ -756,8 +803,9 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
   <tr class="qtot"><td><b>Total</b><br><small class="muted">${QM(c.per)} per guest · deposit ${QM(c.deposit)}</small></td><td class="r"><b>${QM(c.total)}</b></td></tr></tbody></table>
   <div class="qint"><b>Internal only</b><div class="row"><span>Estimated cost (food, bar, rentals, loaded labor, ${B.overhead}% overhead)</span><b>${QM0(c.cost)}</b></div><div class="row"><span>Margin after overhead</span><b class="${c.margin<B.target?'bad':'good'}">${c.margin.toFixed(1)}%</b></div><div class="hrow"><span>vs ${B.target}% target</span><div class="t"><i style="width:${Math.max(0,Math.min(100,c.margin*2))}%;background:${c.margin<B.target?'var(--stop)':'var(--go)'}"></i></div><b>${c.margin.toFixed(0)}%</b></div></div>
   <div>${fl.map(f=>`<p class="qflag ${f[0]}">${f[0]==='ok'?'✓':f[0]==='bad'?'⚠':'•'} ${esc(f[1])}</p>`).join('')}</div>
-  <div class="chips"><button class="pri" id="qsave">${q.no?'Save new version':'Save quote'}</button><button id="qcopy">Approve &amp; copy for client</button><button id="qprint">Print / PDF</button>${q.no&&q.status!=='Accepted'?`<button id="qaccept">Mark accepted</button><button id="qdecline">Mark declined</button>`:''}${q.status==='Accepted'?'<a class="btn" href="beo.html">Open BEO Studio →</a>':''}</div>
-  <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. Nothing is sent, signed or charged from here.</p>`;
+  <div class="chips"><button class="pri" id="qsave">${q.no?'Save new version':'Save quote'}</button><button id="qcopy">Approve &amp; copy for client</button><button id="qprop">Proposal preview</button><button id="qprint">Print proposal / PDF</button>${q.no&&q.status!=='Accepted'?`<button id="qaccept">Mark accepted</button><button id="qdecline">Mark declined</button>`:''}${q.status==='Accepted'?'<a class="btn" href="beo.html">Open BEO Studio →</a>':''}</div>
+  <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. The proposal has signature lines for the client and you; print it or save it as a PDF. Nothing is sent, signed or charged from here.</p>
+  <label style="display:grid;gap:4px;margin-top:4px">Company name on proposals<input id="qco" value="${esc((S.qprop&&S.qprop.company)||'')}" placeholder="Your Catering Company"></label>`;
  $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small><button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
  const all=S.quotes;const open=all.filter(x=>['Draft','Approved','Sent'].includes(x.status)),won=all.filter(x=>x.status==='Accepted'),dec=all.filter(x=>x.status==='Declined');
  const avgM=all.length?all.reduce((a,x)=>a+x.margin,0)/all.length:null;
@@ -782,14 +830,18 @@ function qSaveCurrent(status){const q=S.qd,c=qCalc(q);if(!q.no){q.no=++S.qn;q.v=
  q.status=status||q.status||'Draft';const until=new Date(Date.now()+S.qbook.valid*864e5).toISOString().slice(0,10);
  S.quotes.push({...JSON.parse(JSON.stringify(q)),total:c.total,margin:c.margin,until,saved:new Date().toISOString()});save()}
 function qSetStatus(st){const q=S.qd;if(!q.no)qSaveCurrent();q.status=st;S.quotes.filter(x=>x.no===q.no).forEach(x=>x.status=st);
- if(st==='Accepted'){const c=qCalc(q);S.quoteToBeo={no:q.no,v:q.v,name:q.name,client:q.client,date:q.date,guests:+q.guests,style:q.style,diet:q.diet||[],notes:q.notes,total:c.total,crew:c.crew};
+ if(st==='Accepted'){const c=qCalc(q);S.quoteToBeo={no:q.no,v:q.v,name:q.name,client:q.client,date:q.date,guests:+q.guests,style:q.style,diet:q.diet||[],menu:q.menu||[],notes:q.notes,total:c.total,crew:c.crew};
   if(q.lead){const l=(S.leads||[]).find(x=>x.id===q.lead);if(l)l.stage='Won'}}
  if(st==='Declined'&&q.lead){const l=(S.leads||[]).find(x=>x.id===q.lead);if(l)l.stage='Lost'}save();renderQuotes();if(typeof renderAI==='function')renderAI()}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.q){S.qd[d.q]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(['guests','style','bar'].includes(d.q))S.qd.crew=null;save();renderQuotes();return}
+ if(d.qmi){const [i,f]=d.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='n'){m.n=t.value;save()}return}
+ if(t.id==='qco'){S.qprop=S.qprop||{};S.qprop.company=t.value.slice(0,80);save();return}
  if(d.qcrew){const q=S.qd;q.crew=q.crew||qSuggestCrew(q);q.crew[d.qcrew]=+t.value||0;save();renderQuotes();return}
  if(d.qb){const ks=d.qb.split('.');let o=S.qbook;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=+t.value||0;save();renderQuotes()}});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.qmi){const [i,f]=t.dataset.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='c'&&QCOURSES.includes(t.value)){m.c=t.value;save()}return}
+ if(t.id==='qmenufrom'&&t.value){const n=qAddMenuFrom(t.value);renderQuotes();$('#qmenufrom').focus();$('#qmsg').innerHTML=`<p class="note">${n?`Added ${n} menu item${n>1?'s':''}. Names are copied as written; rename or remove any of them.`:'Those items are already on the menu.'}</p>`;return}
  if(t.dataset.qadd){S.qd.addons=S.qd.addons||{};S.qd.addons[t.dataset.qadd]=t.checked;save();renderQuotes()}
  if(t.id==='qfromlead'&&t.value){const l=(S.leads||[]).find(x=>x.id==t.value);if(l){S.qd=qFromLead(l);save();renderQuotes();$('#qmsg').innerHTML=`<p class="note">Started from inquiry #${l.id}. Check the menu tier, bar and crew before saving.</p>`}}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -798,10 +850,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.qopen){const [no,v]=d.qopen.split('|').map(Number),x=S.quotes.find(y=>y.no===no&&y.v===v);if(x){const {total,margin,until,saved,...q}=JSON.parse(JSON.stringify(x));S.qd=q;save();renderQuotes();scrollTo({top:0,behavior:'smooth'})}return}
  if(b.id==='qnew'){S.qd=QDEF();save();renderQuotes();return}
  if(b.id==='qcrewreset'){S.qd.crew=null;save();renderQuotes();return}
+ if(b.id==='qmenuadd'){S.qd.menu=S.qd.menu||[];S.qd.menu.push({n:'',c:'Entree',t:[],s:null});save();renderQuotes();const ins=document.querySelectorAll('[data-qmi$="|n"]');if(ins.length)ins[ins.length-1].focus();return}
+ if(b.id==='qmenuclear'){S.qd.menu=[];save();renderQuotes();$('#qmenuadd').focus();return}
+ if(d.qmidel!==undefined){const i=+d.qmidel;(S.qd.menu||[]).splice(i,1);save();renderQuotes();const r=document.querySelector(`[data-qmidel="${Math.min(i,(S.qd.menu||[]).length-1)}"]`)||$('#qmenuadd');r&&r.focus();return}
+ if(b.id==='qprop'){const q=S.qd,c=qCalc(q);$('#qmsg').innerHTML=qProposalHTML(q,c)+'<p class="note">This is what the client sees: no costs or margin. Use "Print proposal / PDF" to save or print it.</p>';const p=$('#qpropdoc');if(p){p.setAttribute('tabindex','-1');p.focus();p.scrollIntoView({block:'start'})}return}
  if(b.id==='qsave'){qSaveCurrent();renderQuotes();$('#qmsg').innerHTML=`<p class="note">Saved Q-${S.qd.no}${S.qd.v>1?' v'+S.qd.v:''}. Earlier versions stay in the list.</p>`;return}
  if(b.id==='qcopy'){const q=S.qd,c=qCalc(q);qSaveCurrent('Approved');const txt=qClientText(q,c);try{navigator.clipboard.writeText(txt)}catch(_){}renderQuotes();$('#qmsg').innerHTML=`<p class="note">Approved and copied Q-${q.no}${q.v>1?' v'+q.v:''}. Paste it into your email; mark it accepted when the client says yes.</p><pre class="qpre">${esc(txt)}</pre>`;return}
  if(b.id==='qprint'){const q=S.qd,c=qCalc(q);let box=document.getElementById('qprintbox');if(!box){box=document.createElement('div');box.id='qprintbox';document.body.appendChild(box)}
-  box.innerHTML=`<h1>${esc(q.name||'Event quote')}</h1><pre>${esc(qClientText(q,c))}</pre>`;document.body.classList.add('qprinting');setTimeout(()=>{try{print()}catch(_){}document.body.classList.remove('qprinting')},50);return}
+  box.innerHTML=qProposalHTML(q,c).replace('id="qpropdoc"','');document.body.classList.add('qprinting');setTimeout(()=>{try{print()}catch(_){}document.body.classList.remove('qprinting')},50);return}
  if(b.id==='qaccept'){qSetStatus('Accepted');$('#qmsg').innerHTML='<p class="note">Marked accepted. Open BEO Studio and choose "From an accepted quote" to start the BEO. Record the deposit in accounting yourself.</p>';return}
  if(b.id==='qdecline'){qSetStatus('Declined');return}
  if(b.id==='qbookreset'){S.qbook=JSON.parse(JSON.stringify(QBOOK0));save();renderQuotes();return}
@@ -811,6 +867,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 renderQuotes();
 }
 </script>
+<script>/* Wide tables scroll sideways on phones: make each scroll box reachable by keyboard and named for screen readers. */
+document.querySelectorAll('.scroll').forEach(el=>{if(el.hasAttribute('tabindex'))return;el.tabIndex=0;el.setAttribute('role','region');
+ const h=el.querySelector('h2,h3')||(el.closest('.card')||el).querySelector('h2,h3')||el.closest('section')&&el.closest('section').querySelector('h1');el.setAttribute('aria-label',h?h.textContent.trim():'Table')});</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
