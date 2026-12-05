@@ -4,23 +4,31 @@ The daily build task works from the top of "Next up". Move an item to "Done" wit
 Items marked **(Dana)** need Dana to do something, such as create an account, approve a cost or flip a setting. The task never does those.
 
 ## Next up
-1. Web Push server design (VAPID). The service worker already handles `push`. Write the server as a small, documented function ready to deploy (code only, nothing deployed). **(Dana)**: choose a host to run it.
-2. Accessibility follow-ups: owner portal has one h1 per section (consider h2 under one page h1); BEO Studio form fields rely on placeholder-style labels in places, check with a screen reader; announce cue changes politely without re-reading the whole Now card each sim-minute.
-3. Quote builder follow-ups: per-item menu upcharges in the price book; save the proposal company name, logo and terms in one "Proposal settings" card; show menu item notes from BEO Studio drafts (word for word) as an option.
-4. Research suggestions waiting for Dana's yes (from the 2026-11-28 research report, not acted on): replace Prismm as the crew-map floor-plan source with an uploaded floor plan; one-tap "push all later cues by N minutes" with a watch alert; a low-cost model test sheet for BEO filling.
-5. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
-6. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
-7. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
-8. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
+1. Web Push server design (VAPID). The service worker already handles `push`. Write the server as a small, documented function ready to deploy (code only, nothing deployed). **(Dana)**: choose a host to run it. The 2026-11-29 research notes FCM is still no-cost; that suggestion is not yet accepted.
+2. Owner portal heading structure: each section has its own h1 (only the visible one is exposed, so axe passes). Consider one page h1 with h2 sections when the portal is next restructured.
+3. Quote builder follow-ups: upcharges are keyed by item name, so renaming an item drops its upcharge (offer to carry it over); show upcharge totals in "Good · better · best"; include proposal logo in the copied client text as a note ("logo on the PDF").
+4. Screen-reader check by a person (VoiceOver/TalkBack) of Live Mode announcements and BEO Studio rows; automated checks pass.
+5. Research suggestions waiting for Dana's yes (not acted on): from 2026-11-28, replace Prismm with an uploaded floor plan, one-tap "push all later cues by N minutes" with a watch alert, a low-cost model test sheet for BEO filling; from 2026-11-29, "BEO changed" detection (push only changed lines after manager approval), FCM for push alerts, a one-page crew locator privacy notice with locked defaults.
+6. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
+7. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
+8. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
+9. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
 
 ## Waiting on Dana
 - Turn on GitHub Pages: Settings › Pages › main / root.
 - Pick a backend host for shared logins (Supabase, Firebase or similar). Each needs Dana's account. This is now the one thing that makes event codes work across phones: `store.js` is ready for it.
-- Daily Research is now saving to the Drive folder (first report found 2026-11-29: "2026-11-28 ... Integrations, AI, Security"). It ends with three suggestions; reply yes to any you want built and the build task will pick them up.
+- Daily Research reports end with three suggestions each (6 open now, listed in Next up item 5). Reply yes on any (a comment on the report works) and the build task will pick it up.
+- Check the new proposal settings with your real company name and logo on your own device (they stay in your browser, never in the repo).
 - Pick a form endpoint for the website request form (Formspree, Basin or a Google Form).
 - Approve any paid service before it's added.
 
 ## Done
+- 2026-12-05: Per-item menu upcharges in the price book (by item name, per serving; "+$" box on each quote menu row; priced as "Menu upgrade" lines with service charge, servings follow the template share).
+- 2026-12-05: Proposal settings card: company name, contact line, logo (resized, stored on this device only), extra terms (one per line), and an option to show BEO special-plate notes word for word on the proposal and copied quote.
+- 2026-12-05: BEO notes kept word for word on quote menu items; an accepted quote carries them into BEO Studio as dietary specials tied to their plates.
+- 2026-12-05: Accessibility follow-ups: Live Mode no longer re-reads the Now card each sim-minute (one status region announces only beat, pause and cue changes); BEO Studio rows have numbered labels (beat, menu item, tags, special, remove buttons); owner portal price book, crew and upcharge fields keep focus while typing (focus was lost on every keystroke).
+- 2026-12-05: Removed a banned word from integration size labels in the owner portal ("Large-operator" now).
+- 2026-12-05: Smoke tests 216 -> 256 checks (upcharges, proposal settings and logo, notes word for word into BEO, Live Mode announcements, BEO labels); a11y check still clean at 390 and 1300 px.
 - 2026-11-29: Quote builder menu from BEO templates: add items from the Gala, Wedding or Corporate template or the current BEO Studio draft (shared `templates.js`), rename, change course or remove; names copied as written. An accepted quote carries its menu into BEO Studio with counts scaled to the guest count.
 - 2026-11-29: Signable proposal layout: preview and print/PDF with event details, menu and dietary key, pricing, terms, and client and company signature lines (no e-sign service; nothing sent). Company name on proposals is editable.
 - 2026-11-29: Ready taps carry over when "Running late" moves a beat, marked "before the delay" until each person reconfirms; managers see ready counts per team (A/B) in Live Mode and on the Now card.
