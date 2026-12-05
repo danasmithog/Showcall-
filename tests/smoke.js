@@ -2,7 +2,7 @@
      python3 -m http.server 8765 &      (serve the folder)
      node tests/smoke.js                (needs Playwright: npm i -D playwright, or puppeteer-core with CHROME=/path)
    Checks: no page errors on all four pages, Live Mode, event codes, store.js, running late, crew locator,
-   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, proposal with signature lines), payroll export, BEO Studio, Ready taps,
+   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, per-item upcharges, proposal settings with logo and terms, BEO notes word for word, proposal with signature lines), Live Mode announcements, payroll export, BEO Studio, Ready taps,
    chat, tasks, games, watch voice, owner portal sections, website request form, skip links and focus, no sideways scroll at 390 px and 1300 px,
    and Live Mode on a 1024 x 768 landscape tablet. Exit code 1 on any failure. */
 const BASE = process.env.BASE || 'http://localhost:8765/';
@@ -65,6 +65,12 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     await p.evaluate(() => { const b = document.createElement('button'); b.dataset.jump = '1170'; document.body.appendChild(b); b.click(); b.remove(); });
     await p.click('[data-act=live-on]');
     ok('live shows pause red' + W, await p.locator('.lnow.stop', { hasText: 'SERVICE STOPS' }).count());
+    ok('live: Now card is not a live region (no re-read each minute)' + W, (await p.locator('.lnow[aria-live]').count()) === 0);
+    await p.waitForTimeout(150);
+    ok('live: pause announced once in the status region' + W, /service stops/i.test(await p.locator('#announce').textContent()), await p.locator('#announce').textContent());
+    const ann1 = await p.locator('#announce').textContent();
+    await p.click('[data-act=play]'); await p.waitForTimeout(1300); await p.click('[data-act=play]');
+    ok('live: ticking clock does not re-announce' + W, (await p.locator('#announce').textContent()) === ann1);
     await p.keyboard.press('Escape');
     ok('Escape leaves live' + W, (await p.locator('main.live').count()) === 0);
 
@@ -233,6 +239,35 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     await p.fill('#qco', 'Sample Catering Co');
     await p.click('#qprop');
     ok('proposal uses company name' + W, await p.locator('#qpropdoc .qco', { hasText: 'Sample Catering Co' }).count());
+    // Per-item upcharges (price book, by item name), proposal settings (contact, logo, terms) and BEO notes word for word
+    const NOTE = '1 vegetarian entree free from tomatoes and nuts';
+    ok('quote menu keeps the BEO note word for word' + W, ((await state(p, 'showcall-owner')).qd.menu || []).some(m => /chickpea/.test(m.n) && m.note === NOTE));
+    ok('quote menu shows the BEO note' + W, await p.locator('#qmenu .qnote', { hasText: NOTE }).count());
+    const before = await p.locator('#qout .qtot .r').innerText();
+    await p.click('[data-qup="0"]'); await p.keyboard.type('6');
+    const ob = await state(p, 'showcall-owner');
+    ok('upcharge saved in the price book by item name' + W, ob.qbook.upcharges['Sirloin filet, herb butter, red wine demi'] === 6, JSON.stringify(ob.qbook.upcharges));
+    ok('upcharge adds a priced line (servings from template share)' + W, await p.locator('#qout td', { hasText: 'Menu upgrade · Sirloin filet' }).count() && /68 servings × \$6\.00/.test(await p.locator('#qout').innerText()));
+    ok('upcharge changes the total' + W, before !== await p.locator('#qout .qtot .r').innerText());
+    ok('upcharge input keeps focus while typing' + W, await p.evaluate(() => document.activeElement && document.activeElement.dataset.qup === '0'));
+    ok('price book lists the upcharge' + W, await p.locator('#qbook [data-qupn]').count() === 1);
+    await p.click('[data-qb="minimum"]', { clickCount: 3 }); await p.keyboard.type('3000');
+    ok('price book typing keeps focus' + W, (await state(p, 'showcall-owner')).qbook.minimum === 3000);
+    await p.fill('[data-qb="minimum"]', '2500');
+    await p.fill('#qcontact', 'events@example.com · example.com');
+    await p.fill('#qterms', 'Sample extra term one.\nSample extra term two.');
+    await p.check('#qshownotes');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAE0lEQVR4nGO4uSWeJMQwqoEWGgChjPYByJtDIAAAAABJRU5ErkJggg==', 'base64');
+    await p.setInputFiles('#qlogo', { name: 'logo.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(300);
+    ok('logo saved from upload' + W, /^data:image\/(png|jpeg);base64,/.test((await state(p, 'showcall-owner')).qprop.logo || ''));
+    await p.click('#qprop');
+    ok('proposal shows logo and contact line' + W, await p.locator('#qpropdoc img.qlogo').count() && await p.locator('#qpropdoc .qcontact', { hasText: 'events@example.com' }).count());
+    ok('proposal shows extra terms' + W, await p.locator('#qpropdoc li', { hasText: 'Sample extra term two.' }).count());
+    ok('proposal shows menu note word for word' + W, await p.locator('#qpropdoc small.qn', { hasText: NOTE }).count());
+    ok('proposal shows upcharge line, still no cost' + W, /Menu upgrade/.test(await p.locator('#qpropdoc').innerText()) && !/margin|estimated cost|internal/i.test(await p.locator('#qpropdoc').innerText()));
+    ok('proposal settings no sideways scroll' + W, await noSideScroll(p));
+    await p.click('#qlogodel');
+    ok('logo can be removed' + W, !(await state(p, 'showcall-owner')).qprop.logo);
     await p.evaluate(() => { window.print = () => { window.__printed = document.querySelector('#qprintbox .qsigs') ? 1 : 0; }; });
     await p.click('#qprint'); await p.waitForTimeout(150);
     ok('print proposal builds signature page' + W, await p.evaluate(() => window.__printed === 1));
@@ -244,6 +279,9 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     const bm = ((await state(p, 'showcall-beo')) || {}).menu || [];
     ok('BEO from quote uses the quote menu' + W, bm.length === 6 && bm.some(m => m[0] === 'Late-night sliders') && (bm.find(m => m[0] === 'Dessert station') || [])[2] === 150 && (bm.find(m => m[0] === 'Thyme roasted chicken') || [])[2] === 75, JSON.stringify(bm.map(m => [m[0], m[2]])));
     ok('BEO from quote: special-plate count kept small' + W, (bm.find(m => /chickpea/.test(m[0])) || [])[2] === 1);
+    const bs = ((await state(p, 'showcall-beo')) || {});
+    ok('BEO from quote: note becomes a dietary special word for word, tied to its plate' + W, (bs.specs || []).includes(NOTE) && (bm.find(m => /chickpea/.test(m[0])) || [])[4] === NOTE);
+    ok('BEO Studio: remove buttons are named per row' + W, await p.evaluate(() => { const l = [...document.querySelectorAll('#menu button, #beats button, #specs button')].map(b => b.getAttribute('aria-label') || ''); return l.length > 0 && l.every(x => /\d/.test(x)) && new Set(l).size === l.length; }));
     await p.goto(BASE + 'owner.html#quotes'); await p.waitForTimeout(200);
 
     // Owner portal: every section opens

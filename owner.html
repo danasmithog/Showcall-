@@ -98,7 +98,9 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 .qgbb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .qopt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px}
 .qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt h3{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
-.qmenu{display:grid;gap:6px;margin-top:6px}.qmi{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em auto;gap:6px;align-items:center}.qmi .qtags{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
+.qmenu{display:grid;gap:6px;margin-top:6px}.qmi{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em 7em auto;gap:6px;align-items:center}.qmi .qup{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--dim)}.qmi .qup input{width:100%;min-width:0}.qmi .qnote{grid-column:1/-1;font-size:12.5px;color:var(--dim);margin-top:-2px}
+.qps-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qps-set label{display:grid;gap:4px;font-size:13px;color:var(--dim)}.qps-set textarea{font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:70px}.qlogoprev{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qlogoprev img{max-height:48px;max-width:180px;background:#fff;border-radius:6px;padding:4px}.qupl{display:grid;grid-template-columns:minmax(0,1fr) 7em auto;gap:6px;align-items:center;margin-bottom:6px}.qupl input{min-width:0}#qpsmsg:empty{display:none}
+.qprop .qlogo{max-height:56px;max-width:220px;display:block;margin-bottom:6px}.qprop .qcontact{font-size:13px;color:#555}.qprop li small.qn{display:block}.qmi .qtags{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
 .qprop{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:12px;padding:22px;font:15px/1.5 Georgia,'Times New Roman',serif;display:grid;gap:14px}
 .qprop h2,.qprop h3{color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;margin:0}.qprop h2{font-size:26px}.qprop h3{font-size:17px;border-bottom:1px solid #ccc;padding-bottom:3px}
 .qprop .qph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.qprop .qco{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#555}
@@ -110,7 +112,7 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 #qprintbox{display:none}
 @media print{body.qprinting>*:not(#qprintbox){display:none!important}body.qprinting{background:#fff!important}body.qprinting #qprintbox{display:block;color:#000;background:#fff}body.qprinting #qprintbox .qprop{border:0;padding:0;border-radius:0}body.qprinting .qsigs{grid-template-columns:1fr 1fr}@page{margin:18mm}}
-@media (max-width:640px){.qmi{grid-template-columns:minmax(0,1fr) auto auto;padding-bottom:6px;border-bottom:1px solid var(--line)}.qmi input{grid-column:1/-1}#qmenu .qstart select{flex-basis:100%}.qsigs{grid-template-columns:minmax(0,1fr)}.qprop{padding:16px}.qform,.qcrew,.qbook{grid-template-columns:repeat(2,minmax(0,1fr))}.qgbb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.qps-set{grid-template-columns:minmax(0,1fr)}.qmi{grid-template-columns:minmax(0,1fr) auto 6.5em auto;padding-bottom:6px;border-bottom:1px solid var(--line)}.qmi input{grid-column:1/-1}#qmenu .qstart select{flex-basis:100%}.qsigs{grid-template-columns:minmax(0,1fr)}.qprop{padding:16px}.qform,.qcrew,.qbook{grid-template-columns:repeat(2,minmax(0,1fr))}.qgbb{grid-template-columns:minmax(0,1fr)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b0c0f">
@@ -280,6 +282,7 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    </div>
    <div class="card" id="qout"></div>
   </div>
+  <div class="card" id="qpropset"><div class="ph"><h2>Proposal settings</h2><span class="src real" style="margin:0">Saved on this device</span></div><div id="qpsbody"></div></div>
   <div class="card"><div class="ph"><h2>Good · better · best</h2><span class="src sample" style="margin:0">From your price book</span></div><p class="muted" style="margin:0">The same event at each menu tier. Clients often pick the middle one; showing all three lets them choose.</p><div id="qgbb" class="qgbb"></div></div>
   <div class="card"><div class="ph"><h2>Saved quotes</h2><button id="qcsv" class="sm">Export CSV</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Event</th><th>Date</th><th class="r">Guests</th><th class="r">Total</th><th class="r">Margin</th><th>Status</th><th>Valid until</th><th><span class="sr">Open</span></th></tr></thead><tbody id="qlist"></tbody></table></div><div id="qmsg"></div></div>
   <div class="card"><div class="ph"><h2>Price book</h2><span class="src sample" style="margin:0">Sample prices — set your own</span></div><p class="muted" style="margin:0">Every quote is priced from this table. Change a number and every open quote re-prices. Costs stay internal; clients never see them.</p><div id="qbook"></div><div class="chips"><button id="qbookreset" class="sm">Reset to sample prices</button></div></div>
@@ -380,7 +383,7 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    <tr><td>Fit</td><td>No clear function</td><td>Adjacent function</td><td>Fills a function or named gap</td></tr>
    <tr><td>Evidence</td><td>Marketing copy only</td><td>Vendor case studies, named customers</td><td>Independent or trade-press corroboration</td></tr>
    <tr><td>Pricing transparency</td><td>Quote only</td><td>Third-party figures</td><td>Vendor publishes pricing</td></tr>
-   <tr><td>Size match</td><td>Venue-side only</td><td>One of our two lenses</td><td>Continental-scale and small companies</td></tr>
+   <tr><td>Size match</td><td>Venue-side only</td><td>One of our two lenses</td><td>Large-operator and small companies</td></tr>
    <tr><td>Practitioner buzz</td><td>None</td><td>Vendor-amplified</td><td>Multiple independent reports</td></tr></tbody></table>
    <p class="note">The five sub-scores are always shown — a 20 with no evidence must look different from a 20 with strong evidence.</p></div>
  </section>
@@ -428,9 +431,10 @@ const QBOOK0={
  addons:[['passed','Passed appetizers',12],['dessert','Dessert station',9],['latenight','Late-night snack',8],['coffee','Coffee & tea service',4]],
  rent:{plated:7,buffet:4,stations:4.5,cocktail:3},
  roles:[['captain','Captain / event manager',65,30],['server','Server',45,22],['runner','Runner / busser',40,18],['bartender','Bartender',48,23],['chef','Chef / cook',55,26]],
- foodCost:30,barCost:25,rentCost:70,burden:25,service:20,tax:6,deposit:30,minimum:2500,target:25,valid:30,overhead:20};
+ foodCost:30,barCost:25,rentCost:70,burden:25,service:20,tax:6,deposit:30,minimum:2500,target:25,valid:30,overhead:20,upcharges:{}};
 S.qbook=S.qbook||JSON.parse(JSON.stringify(QBOOK0));
 if(S.qbook.overhead==null)S.qbook.overhead=20;
+if(!S.qbook.upcharges||typeof S.qbook.upcharges!=='object')S.qbook.upcharges={};
 const QM=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const QM0=n=>'$'+Math.round(n).toLocaleString('en-US');
 
@@ -438,13 +442,13 @@ const save=()=>ST.set(KEY,S);
 const FN=['','Scheduling & labor','Planning & BEO','Sales & CRM','Food cost & waste','Inventory & purchasing','Recruiting & training','Guest experience','Marketing & reviews','Finance','Guest inquiries & data','Event-day content','Safety & facilities','Contracts'];
 // [name, functions, sized, pricing, pub?, what it does (report), feeds Showcall]
 const TOOLS=[
-['Nowsta',[1,5],'Continental-scale','Not published (demo/quote)',0,'Incumbent: AI scheduling, demand forecasting, talent ranking, open-shift broadcast, payroll flow.','Rosters in, confirmed hours out; open-shift alerts to the Inbox'],
-['Legion',[1],'Continental-scale','Not published',0,'Deepest forecasting AI; benchmark to measure Nowsta against at renewal.','Forecast comparison only'],
+['Nowsta',[1,5],'Large-operator','Not published (demo/quote)',0,'Incumbent: AI scheduling, demand forecasting, talent ranking, open-shift broadcast, payroll flow.','Rosters in, confirmed hours out; open-shift alerts to the Inbox'],
+['Legion',[1],'Large-operator','Not published',0,'Deepest forecasting AI; benchmark to measure Nowsta against at renewal.','Forecast comparison only'],
 ['Workforce.com',[1],'Both','Not published (US pricing UNVERIFIED)',0,'Scheduling with a plain-language AI Scheduling Agent. Watch-list.','—'],
-['Fourth (HotSchedules)',[1],'Continental-scale','Not published',0,'POS-driven 15-minute labor forecasting for fixed-site F&B.','Labor forecasts for venue/café outlets'],
+['Fourth (HotSchedules)',[1],'Large-operator','Not published',0,'POS-driven 15-minute labor forecasting for fixed-site F&B.','Labor forecasts for venue/café outlets'],
 ['Deputy',[1],'Small company','Published: Lite $5, Core $6.50, Pro $9 per user/month',1,'Small-company scheduler with transparent pricing and free trial.','Small-company alternative to Nowsta'],
 ['7shifts',[1,6],'Small company','Published: free Comp plan; $39.99 / $79.99 / $134.99 per location/month',1,'Restaurant scheduling with a free tier; training module.','Small-company scheduling + training'],
-['Tripleseat',[2,3],'Continental-scale','Not published (~$375/venue/month third-party — UNVERIFIED)',0,'Lead → proposal → contract → BEO with AI layer.','BEOs straight into Showcall intake'],
+['Tripleseat',[2,3],'Large-operator','Not published (~$375/venue/month third-party — UNVERIFIED)',0,'Lead → proposal → contract → BEO with AI layer.','BEOs straight into Showcall intake'],
 ['Perfect Venue',[2,3],'Both','Published: $199 / $299 per location/month; Floor Plans add-on $199',1,'AI inquiry replies; BEO auto-generates from the proposal.','Self-updating BEOs into intake'],
 ['Caterease',[2,4],'Both','Published: $99 / $149 / $199 per month',1,'Kitchen-first catering ops, auto packing lists, AI assistant "Cai".','Pack lists and menus into intake'],
 ['Total Party Planner',[2,3],'Small company','Published: from $65/month (Software Advice)',1,'Catering proposals, costing, invoices and BEOs in one web app.','Accepted quotes and menus into intake'],
@@ -452,41 +456,41 @@ const TOOLS=[
 ['PandaDoc',[3,13],'Both','Published: Starter $19, Business $49 per user/month (annual)',1,'Branded proposal documents with e-signature and view tracking.','Approved quotes as signable proposals'],
 ['Curate',[2],'Small company','Not published (G2 $275/$500 — third-party, UNVERIFIED)',0,'Proposal-to-production for caterers, florists, rentals.','Proposals/BEOs into intake'],
 ['Prismm',[2],'Both','Published: Free; $49 / $150 / $320 per month',1,'To-scale floor plans, seating charts, 3D venue twins.','Real floor plans for the crew locator map'],
-['Event Temple',[2,3],'Continental-scale','Not published (vendor detail UNVERIFIED)',0,'Hotel/venue sales platform with AI Sales Coordinator.','—'],
-['Momentus',[2,3],'Continental-scale','Not published (vendor detail UNVERIFIED)',0,'Venue management for convention centers, stadiums, universities.','—'],
+['Event Temple',[2,3],'Large-operator','Not published (vendor detail UNVERIFIED)',0,'Hotel/venue sales platform with AI Sales Coordinator.','—'],
+['Momentus',[2,3],'Large-operator','Not published (vendor detail UNVERIFIED)',0,'Venue management for convention centers, stadiums, universities.','—'],
 ['Zanus AI',[3],'Small company','Not published (7-day trial; amounts UNVERIFIED)',0,'AI answering service; drafts quotes for a manager\'s approval.','Approval-gated quote drafts'],
-['Winnow',[4],'Continental-scale','Not published (~$8,000/site/year estimate — UNVERIFIED)',0,'Camera/scale food-waste tracking with production forecasting.','Waste per event into Finance'],
-['Leanpath',[4],'Continental-scale','Not published (~$7,000/site/year estimate — UNVERIFIED)',0,'Waste tracking; Snap AI tablet tracker for off-site events.','Off-site event waste into Finance'],
-['Apicbase',[4,5],'Continental-scale','Not published',0,'Recipe costing, menu engineering, allergen/nutrition data.','Costed recipes and allergen data'],
+['Winnow',[4],'Large-operator','Not published (~$8,000/site/year estimate — UNVERIFIED)',0,'Camera/scale food-waste tracking with production forecasting.','Waste per event into Finance'],
+['Leanpath',[4],'Large-operator','Not published (~$7,000/site/year estimate — UNVERIFIED)',0,'Waste tracking; Snap AI tablet tracker for off-site events.','Off-site event waste into Finance'],
+['Apicbase',[4,5],'Large-operator','Not published',0,'Recipe costing, menu engineering, allergen/nutrition data.','Costed recipes and allergen data'],
 ['MarginEdge',[5,9],'Both','Published: $350/location/month',1,'Photo invoices → line-item coding, plate costs, daily P&L.','Food cost per event into Finance'],
 ['WISK',[5],'Both','Published: $249/month per location; $399 F&B bundle',1,'Bar inventory with bottle weighing and variance reporting.','Bar variance into Finance'],
-['Restaurant365 (R365 AI)',[9,4,5,1],'Continental-scale','Not published (~$469/location/month estimate — UNVERIFIED)',0,'Accounting + ops; AI AP matching, variance alerts, labor forecasting.','Revenue, P&L, labor into Finance'],
-['Vic.ai',[9],'Continental-scale','Not published',0,'Autonomous accounts payable on the existing ERP.','AP automation (only at high volume)'],
-['Fairmarkit',[5,9],'Continental-scale','Not published',0,'AI sourcing for tail spend: rentals, disposables, specialty items.','Rental/disposable quotes'],
-['Workstream',[6],'Continental-scale','Not published (vendor blog ~$109/$199/$399 per location/month — confirm)',0,'Hourly hiring: text-to-apply, AI voice screening, onboarding.','Hiring pipeline into People'],
-['Fountain',[6],'Continental-scale','Not published',0,'Frontline hiring + onboarding; LSG Sky Chefs customer story.','Hiring pipeline into People'],
-['Paradox (Olivia)',[6],'Continental-scale','Not published',0,'Conversational AI recruiting assistant over an existing ATS.','—'],
-['Opus Training',[6],'Continental-scale','Not published',0,'Mobile micro-training, QR login, 130+ languages.','Pre-shift micro-lessons + completion'],
+['Restaurant365 (R365 AI)',[9,4,5,1],'Large-operator','Not published (~$469/location/month estimate — UNVERIFIED)',0,'Accounting + ops; AI AP matching, variance alerts, labor forecasting.','Revenue, P&L, labor into Finance'],
+['Vic.ai',[9],'Large-operator','Not published',0,'Autonomous accounts payable on the existing ERP.','AP automation (only at high volume)'],
+['Fairmarkit',[5,9],'Large-operator','Not published',0,'AI sourcing for tail spend: rentals, disposables, specialty items.','Rental/disposable quotes'],
+['Workstream',[6],'Large-operator','Not published (vendor blog ~$109/$199/$399 per location/month — confirm)',0,'Hourly hiring: text-to-apply, AI voice screening, onboarding.','Hiring pipeline into People'],
+['Fountain',[6],'Large-operator','Not published',0,'Frontline hiring + onboarding; LSG Sky Chefs customer story.','Hiring pipeline into People'],
+['Paradox (Olivia)',[6],'Large-operator','Not published',0,'Conversational AI recruiting assistant over an existing ATS.','—'],
+['Opus Training',[6],'Large-operator','Not published',0,'Mobile micro-training, QR login, 130+ languages.','Pre-shift micro-lessons + completion'],
 ['Checkr',[6],'Both','Published: $29.99 / $59.99 / $94.99 per report',1,'Background screening with 100+ integrations.','Screening status (manager-only, cleared/pending)'],
-['Satisfi Labs',[7],'Continental-scale (venue-side)','Not published',0,'Guest-facing AI answers for parking, F&B, policies.','Guest FAQ from the event record'],
-['Whova',[7,11],'Continental-scale','Not published (ticketing 3.0% + $0.99)',0,'Conference event app with AI matchmaking.','—'],
-['Birdeye',[8,3],'Continental-scale','Not published (~$299/location/month third-party — UNVERIFIED)',0,'Review monitoring and AI replies across 200+ sites.','Post-event review requests (approved first)'],
+['Satisfi Labs',[7],'Large-operator (venue-side)','Not published',0,'Guest-facing AI answers for parking, F&B, policies.','Guest FAQ from the event record'],
+['Whova',[7,11],'Large-operator','Not published (ticketing 3.0% + $0.99)',0,'Conference event app with AI matchmaking.','—'],
+['Birdeye',[8,3],'Large-operator','Not published (~$299/location/month third-party — UNVERIFIED)',0,'Review monitoring and AI replies across 200+ sites.','Post-event review requests (approved first)'],
 ['Slang.ai',[10,3],'Both','Published: Core from $399, Premium from $599 per location/month',1,'AI phone agent; routes private-event leads to Tripleseat/Perfect Venue.','After-hours leads'],
-['SevenRooms',[10],'Continental-scale','Not published (~$499/venue/month — UNVERIFIED)',0,'Guest CRM with dietary needs and VIP flags.','Repeat-client dietary history'],
+['SevenRooms',[10],'Large-operator','Not published (~$499/venue/month — UNVERIFIED)',0,'Guest CRM with dietary needs and VIP flags.','Repeat-client dietary history'],
 ['TrustYou',[8,10],'Both','Not published (~$75/property/month — UNVERIFIED)',0,'Review aggregation, AI replies, weekly pain-point recaps.','Feedback themes into Events'],
-['Medallia',[10,8],'Continental-scale','Not published',0,'Enterprise experience analytics.','—'],
+['Medallia',[10,8],'Large-operator','Not published',0,'Enterprise experience analytics.','—'],
 ['Wordly',[11],'Both','Published: from ~$1,500 per 10-hour package',1,'Live AI captions and translation via QR code.','Stage-program add-on per event'],
 ['Snapsight',[11],'Both','Published: free translation tier; Engage $299/event; Pro $249/session',1,'Live captions, translation, session summaries.','Stage-program add-on per event'],
 ['FotoOwl',[11],'Small company','Published: free tier; $16–$31/month (tier figures inconsistent — confirm)',1,'Face-search photo delivery for guests.','Same-night photo add-on'],
-['fielddrive',[11],'Continental-scale','Not published (per event)',0,'Check-in kiosks and badge printing.','—'],
-['Brella',[11],'Continental-scale','Not published (conflicting third-party figures — UNVERIFIED)',0,'B2B meeting matchmaking.','—'],
+['fielddrive',[11],'Large-operator','Not published (per event)',0,'Check-in kiosks and badge printing.','—'],
+['Brella',[11],'Large-operator','Not published (conflicting third-party figures — UNVERIFIED)',0,'B2B meeting matchmaking.','—'],
 ['Eventbrite',[11,8],'Small company','Published: 3.7% + $1.79 per ticket + 2.9% processing; Pro from $15/month',1,'Ticketing and AI event pages for public events.','Ticketed-event guest counts'],
 ['SafetyCulture',[12],'Both','Published: Free (10 users); Premium $24/user/month annually',1,'Mobile checklists and incident reports with photos.','Close-out and safety checklists'],
 ['Evolv Technology',[12],'Venue-side only','Not published ($2,500–$3,000/lane/month dealer — UNVERIFIED)',0,'AI weapons screening. FTC 2024 action on accuracy claims.','—'],
 ['Perry Weather',[12],'Both','Not published',0,'Hyperlocal lightning, heat and wind alerts for outdoor events.','Weather holds as run-of-show cues'],
 ['BrainBox AI',[12],'Venue-side only','Not published',0,'Autonomous HVAC optimization.','—'],
 ['Metropolis',[12],'Venue-side only','Not published (operator model)',0,'Computer-vision parking (operator, not SaaS).','Partner knowledge only'],
-['Ironclad (Jurist AI)',[13],'Continental-scale','Not published (~$40K/year median — UNVERIFIED)',0,'Contract lifecycle management with AI redlines.','Client/venue contract terms'],
+['Ironclad (Jurist AI)',[13],'Large-operator','Not published (~$40K/year median — UNVERIFIED)',0,'Contract lifecycle management with AI redlines.','Client/venue contract terms'],
 ];
 const PILOT={'Winnow':1,'Slang.ai':2,'WISK':3,'SafetyCulture':4,'Wordly':5};
 let fn=0,stf='all',q='';
@@ -730,9 +734,14 @@ const QDEF=()=>({no:null,v:0,name:'',client:'',date:'',guests:150,style:'plated'
 S.qd=S.qd||QDEF();save();
 function qSuggestCrew(q){const g=+q.guests||0,ratio={plated:12,buffet:25,stations:20,cocktail:30}[q.style];
  return {captain:1+Math.floor(g/250),server:Math.ceil(g/ratio),runner:Math.ceil(g/(q.style==='plated'?40:60)),bartender:q.bar==='none'?0:Math.ceil(g/75),chef:Math.max(1,Math.ceil(g/50))}}
+/* Per-item menu upcharges live in the price book, keyed by the item name as written (B.upcharges[name] = $ per serving).
+   Servings = the item's share of guests from its template (rounded, at least 1), or every guest when there is no share. */
+function qServings(m,g){return m.s?Math.max(1,Math.round(m.s*g)):g}
+function qUpLines(q,g){const U=S.qbook.upcharges||{};return (q.menu||[]).filter(m=>m.n&&+U[m.n]>0).map(m=>{const n=qServings(m,g),u=+U[m.n];return {k:'up:'+m.n,t:`Menu upgrade · ${m.n}`,d:`${n} serving${n>1?'s':''} × ${QM(u)}`,a:n*u,svc:1}})}
 function qCalc(q,tierOverride){const B=S.qbook,g=+q.guests||0,tier=tierOverride||q.tier,hrs=(+q.hours||0)+3;
  const crew=q.crew||qSuggestCrew(q),lines=[];let cost=0;
  const pp=B.menu[q.style][tier],food=g*pp;lines.push({k:'food',t:`Menu · ${tier[0].toUpperCase()+tier.slice(1)} ${({plated:'plated dinner',buffet:'buffet',stations:'stations',cocktail:'cocktail reception'})[q.style]}`,d:`${g} guests × ${QM(pp)}`,a:food,svc:1});cost+=food*B.foodCost/100;
+ qUpLines(q,g).forEach(l=>{lines.push(l);cost+=l.a*B.foodCost/100});
  if(q.bar!=='none'){const bp=B.bar[q.bar],bar=g*bp;lines.push({k:'bar',t:`Bar · ${({beerwine:'Beer & wine',standard:'Standard',premium:'Premium'})[q.bar]}`,d:`${g} guests × ${QM(bp)}`,a:bar,svc:1});cost+=bar*B.barCost/100}
  B.addons.forEach(([id,label,p])=>{if(q.addons&&q.addons[id]){const a=g*p;lines.push({k:id,t:label,d:`${g} × ${QM(p)}`,a,svc:1});cost+=a*B.foodCost/100}});
  const r=B.rent[q.style]*g;lines.push({k:'rent',t:'Rentals · china, glass, flatware, linens',d:`${g} × ${QM(B.rent[q.style])}`,a:r,svc:0});cost+=r*B.rentCost/100;
@@ -751,10 +760,13 @@ function qFlags(q,c){const B=S.qbook,f=[];
  return f}
 function qClientText(q,c){const lines=c.lines.map(l=>`  ${l.t} (${l.d}): ${QM(l.a)}`).join('\n');const B=S.qbook;
  const until=new Date(Date.now()+B.valid*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
- const M=(q.menu||[]).filter(m=>m.n&&m.n.trim()),menu=M.length?'Menu\n'+QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`  ${k}\n`+M.filter(m=>m.c===k).map(m=>`    ${m.n}${m.t&&m.t.length?' ('+m.t.join(', ')+')':''}`).join('\n')).join('\n')+'\n\n':'';
- return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${menu}${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.`}
+ const M=(q.menu||[]).filter(m=>m.n&&m.n.trim()),P=S.qprop||{},menu=M.length?'Menu\n'+QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`  ${k}\n`+M.filter(m=>m.c===k).map(m=>`    ${m.n}${m.t&&m.t.length?' ('+m.t.join(', ')+')':''}${P.shownotes&&m.note?'\n      '+m.note:''}`).join('\n')).join('\n')+'\n\n':'',terms=qTerms().map(t=>'  '+t).join('\n');
+ return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${menu}${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.${terms?'\n\nTerms\n'+terms:''}`}
+function qTerms(){return String((S.qprop&&S.qprop.terms)||'').split('\n').map(t=>t.trim()).filter(Boolean).slice(0,20)}
+function qLogoOK(u){return typeof u==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u)}
 /* Menu items on a quote come from the shared BEO templates (templates.js) or the BEO Studio draft.
-   Stored as {n: item name, c: course, t: dietary tags, s: share of guests (for BEO counts)}. Names are copied as written. */
+   Stored as {n: item name, c: course, t: dietary tags, s: share of guests (for BEO counts), note: the BEO's special-plate note}.
+   Names and notes are copied as written, never reworded. */
 const QCOURSES=['Salad','Entree','Station','Dessert','Beverage'];
 const QTAGS='V Vegetarian · VG Vegan · GF Gluten Free · DF Dairy Free · CN Contains Nuts · CE Contains Egg · CSY Contains Soy · CS Contains Sesame';
 function qMenuSources(){const T=window.ShowcallTemplates||{},N=window.ShowcallTemplateNames||{},out=[];
@@ -763,24 +775,24 @@ function qMenuSources(){const T=window.ShowcallTemplates||{},N=window.ShowcallTe
  return out}
 function qAddMenuFrom(id){const src=qMenuSources().find(s=>s.id===id);if(!src)return 0;const q=S.qd;q.menu=q.menu||[];let n=0;
  src.menu.forEach(m=>{const name=String(m[0]||'');if(!name.trim()||q.menu.some(x=>x.n===name))return;
-  q.menu.push({n:name,c:QCOURSES.includes(m[1])?m[1]:'Entree',t:Array.isArray(m[3])?m[3].slice():[],s:src.guests&&+m[2]?Math.min(1,+m[2]/src.guests):null});n++});
+  const it={n:name,c:QCOURSES.includes(m[1])?m[1]:'Entree',t:Array.isArray(m[3])?m[3].slice():[],s:src.guests&&+m[2]?Math.min(1,+m[2]/src.guests):null};if(typeof m[4]==='string'&&m[4].trim())it.note=m[4];q.menu.push(it);n++});
  save();return n}
 function qDocNo(q){return q.no?'Q-'+q.no+(q.v>1?' v'+q.v:''):'Draft'}
-function qProposalHTML(q,c){const B=S.qbook,co=(S.qprop&&S.qprop.company)||'Your Catering Company';
+function qProposalHTML(q,c){const B=S.qbook,P=S.qprop||{},co=P.company||'Your Catering Company';
  const fd=d=>new Date(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const until=fd(Date.now()+B.valid*864e5),M=(q.menu||[]).filter(m=>m.n&&m.n.trim());
  const style={plated:'Plated dinner',buffet:'Buffet',stations:'Stations',cocktail:'Cocktail reception'}[q.style]||q.style;
- const menu=M.length?QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`<div class="course">${esc(k)}</div><ul>${M.filter(m=>m.c===k).map(m=>`<li>${esc(m.n)}${m.t&&m.t.length?` <small>(${m.t.map(esc).join(', ')})</small>`:''}</li>`).join('')}</ul>`).join('')+(M.some(m=>m.t&&m.t.length)?`<p class="legend">${QTAGS}</p>`:''):`<p>${esc(c.lines[0].t)}. Menu selections to be confirmed.</p>`;
+ const menu=M.length?QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`<div class="course">${esc(k)}</div><ul>${M.filter(m=>m.c===k).map(m=>`<li>${esc(m.n)}${m.t&&m.t.length?` <small>(${m.t.map(esc).join(', ')})</small>`:''}${P.shownotes&&m.note?`<small class="qn">${esc(m.note)}</small>`:''}</li>`).join('')}</ul>`).join('')+(M.some(m=>m.t&&m.t.length)?`<p class="legend">${QTAGS}</p>`:''):`<p>${esc(c.lines[0].t)}. Menu selections to be confirmed.</p>`;
  const sig=(who,lines)=>`<div class="qsig"><b>${who}</b>${lines.map(l=>`<div class="sl"><span></span><small>${l}</small></div>`).join('')}</div>`;
  return `<article class="qprop" id="qpropdoc" aria-label="Proposal">
- <div class="qph"><div><div class="qco">${esc(co)}</div><h2>${esc(q.name||'Event proposal')}</h2></div><div style="text-align:right"><b>Proposal ${esc(qDocNo(q))}</b><br><small>Prepared ${fd(Date.now())}<br>Valid until ${until}</small></div></div>
+ <div class="qph"><div>${qLogoOK(P.logo)?`<img class="qlogo" src="${P.logo}" alt="${esc(co)} logo">`:''}<div class="qco">${esc(co)}</div>${P.contact?`<div class="qcontact">${esc(P.contact)}</div>`:''}<h2>${esc(q.name||'Event proposal')}</h2></div><div style="text-align:right"><b>Proposal ${esc(qDocNo(q))}</b><br><small>Prepared ${fd(Date.now())}<br>Valid until ${until}</small></div></div>
  <div class="qps"><h3>Event</h3><dl>${q.client?`<dt>Client</dt><dd>${esc(q.client)}</dd>`:''}<dt>Date</dt><dd>${q.date?new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'To be confirmed'}</dd><dt>Guests</dt><dd>${esc(q.guests)}</dd><dt>Service</dt><dd>${esc(style)}, ${esc(q.hours)} hours</dd></dl></div>
  <div class="qps"><h3>Menu</h3>${menu}</div>
  <div class="qps"><h3>Pricing</h3><table><tbody>${c.lines.map(l=>`<tr><td>${esc(l.t)}<br><small>${esc(l.d)}</small></td><td class="r">${QM(l.a)}</td></tr>`).join('')}
  ${c.disc?`<tr><td>Discount (${q.disc}%)</td><td class="r">−${QM(c.disc)}</td></tr>`:''}<tr><td>Service charge (${B.service}% of food, bar &amp; add-ons)</td><td class="r">${QM(c.svc)}</td></tr><tr><td>Sales tax (${B.tax}%)</td><td class="r">${QM(c.tax)}</td></tr>
  <tr class="tot"><td>Total <small>(about ${QM(c.per)} per guest)</small></td><td class="r">${QM(c.total)}</td></tr></tbody></table></div>
  ${q.notes?`<div class="qps"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">${esc(q.notes)}</p></div>`:''}
- <div class="qps"><h3>Terms</h3><ul><li>A deposit of ${B.deposit}% (${QM(c.deposit)}) reserves the date. The balance is due before the event as agreed in your contract.</li><li>Final pricing is confirmed with your guaranteed guest count.</li><li>This proposal is valid until ${until}.</li><li>Please tell us about every allergy and dietary need in writing; we copy them onto the event order word for word.</li></ul></div>
+ <div class="qps"><h3>Terms</h3><ul><li>A deposit of ${B.deposit}% (${QM(c.deposit)}) reserves the date. The balance is due before the event as agreed in your contract.</li><li>Final pricing is confirmed with your guaranteed guest count.</li><li>This proposal is valid until ${until}.</li><li>Please tell us about every allergy and dietary need in writing; we copy them onto the event order word for word.</li>${qTerms().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
  <div class="qps" style="break-inside:avoid;page-break-inside:avoid"><h3>Acceptance</h3><p style="margin:0 0 12px">To accept, sign and date below and return a copy with your deposit.</p>
  <div class="qsigs">${sig('Client',['Signature','Printed name and title','Date'])}${sig(esc(co),['Signature','Printed name and title','Date'])}</div></div>
  </article>`}
@@ -791,7 +803,7 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
  $('#qaddons').innerHTML=B.addons.map(([id,label,p])=>`<label class="chk"><input type="checkbox" data-qadd="${id}" ${q.addons&&q.addons[id]?'checked':''}>${esc(label)} <small class="muted">${QM(p)}/guest</small></label>`).join('');
  const M=q.menu||[],srcs=qMenuSources();
  $('#qmenu').innerHTML=`<div class="qstart" style="margin-top:4px"><select id="qmenufrom" aria-label="Add menu items from a BEO template"><option value="">Add items from a BEO template…</option>${srcs.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join('')}</select><button class="sm" id="qmenuadd">Add an item</button>${M.length?'<button class="sm" id="qmenuclear">Clear menu</button>':''}</div>
-  ${M.length?`<div class="qmenu">${M.map((m,i)=>`<div class="qmi"><input data-qmi="${i}|n" value="${esc(m.n)}" aria-label="Menu item ${i+1}"><select data-qmi="${i}|c" aria-label="Course for menu item ${i+1}">${QCOURSES.map(k=>`<option${k===m.c?' selected':''}>${k}</option>`).join('')}</select><span class="qtags" title="Dietary tags from the template">${m.t&&m.t.length?m.t.map(esc).join(' '):'—'}</span><button class="sm" data-qmidel="${i}" aria-label="Remove menu item ${i+1}">✕</button></div>`).join('')}</div>`:'<p class="note" style="margin:4px 0 0">No menu items yet. The proposal lists the menu tier until you add some.</p>'}`;
+  ${M.length?`<div class="qmenu">${M.map((m,i)=>`<div class="qmi"><input data-qmi="${i}|n" value="${esc(m.n)}" aria-label="Menu item ${i+1}"><select data-qmi="${i}|c" aria-label="Course for menu item ${i+1}">${QCOURSES.map(k=>`<option${k===m.c?' selected':''}>${k}</option>`).join('')}</select><span class="qtags" title="Dietary tags from the template">${m.t&&m.t.length?m.t.map(esc).join(' '):'—'}</span><label class="qup">+$<input type="number" min="0" step="0.5" data-qup="${i}" value="${m.n&&+(B.upcharges||{})[m.n]>0?B.upcharges[m.n]:''}" placeholder="0" aria-label="Upcharge per serving for menu item ${i+1}" ${m.n&&m.n.trim()?'':'disabled'}></label><button class="sm" data-qmidel="${i}" aria-label="Remove menu item ${i+1}">✕</button>${m.note?`<small class="qnote">BEO note, word for word: ${esc(m.note)}</small>`:''}</div>`).join('')}</div><p class="note" style="margin:4px 0 0">+$ is an upcharge per serving on top of the menu tier. It's saved in the price book under the item's name, so every quote with that item uses it.</p>`:'<p class="note" style="margin:4px 0 0">No menu items yet. The proposal lists the menu tier until you add some.</p>'}`;
  const sug=qSuggestCrew(q),cr=q.crew||sug;
  $('#qcrew').innerHTML=`<div class="qcrew">${B.roles.map(([id,label])=>`<label>${esc(label)}<input type="number" min="0" step="1" data-qcrew="${id}" value="${cr[id]||0}"></label>`).join('')}</div><p class="note" style="margin:4px 0 0">${c.heads} crew × ${c.hrs} h (event hours plus 3 h setup and breakdown).${q.crew?' <button class="sm" id="qcrewreset">Use suggested crew</button>':''}</p>`;
  const fl=qFlags(q,c);
@@ -804,8 +816,7 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
   <div class="qint"><b>Internal only</b><div class="row"><span>Estimated cost (food, bar, rentals, loaded labor, ${B.overhead}% overhead)</span><b>${QM0(c.cost)}</b></div><div class="row"><span>Margin after overhead</span><b class="${c.margin<B.target?'bad':'good'}">${c.margin.toFixed(1)}%</b></div><div class="hrow"><span>vs ${B.target}% target</span><div class="t"><i style="width:${Math.max(0,Math.min(100,c.margin*2))}%;background:${c.margin<B.target?'var(--stop)':'var(--go)'}"></i></div><b>${c.margin.toFixed(0)}%</b></div></div>
   <div>${fl.map(f=>`<p class="qflag ${f[0]}">${f[0]==='ok'?'✓':f[0]==='bad'?'⚠':'•'} ${esc(f[1])}</p>`).join('')}</div>
   <div class="chips"><button class="pri" id="qsave">${q.no?'Save new version':'Save quote'}</button><button id="qcopy">Approve &amp; copy for client</button><button id="qprop">Proposal preview</button><button id="qprint">Print proposal / PDF</button>${q.no&&q.status!=='Accepted'?`<button id="qaccept">Mark accepted</button><button id="qdecline">Mark declined</button>`:''}${q.status==='Accepted'?'<a class="btn" href="beo.html">Open BEO Studio →</a>':''}</div>
-  <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. The proposal has signature lines for the client and you; print it or save it as a PDF. Nothing is sent, signed or charged from here.</p>
-  <label style="display:grid;gap:4px;margin-top:4px">Company name on proposals<input id="qco" value="${esc((S.qprop&&S.qprop.company)||'')}" placeholder="Your Catering Company"></label>`;
+  <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. The proposal has signature lines for the client and you; print it or save it as a PDF. Set your company name, logo and terms under Proposal settings. Nothing is sent, signed or charged from here.</p>`;
  $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small><button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
  const all=S.quotes;const open=all.filter(x=>['Draft','Approved','Sent'].includes(x.status)),won=all.filter(x=>x.status==='Accepted'),dec=all.filter(x=>x.status==='Declined');
  const avgM=all.length?all.reduce((a,x)=>a+x.margin,0)/all.length:null;
@@ -816,6 +827,7 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
  $('#qbook').innerHTML=`<h3>Menu per guest</h3><div class="qbook">${Object.keys(B.menu).map(s=>['classic','premium','signature'].map(t=>R(`${s} · ${t}`,`menu.${s}.${t}`,0.5)).join('')).join('')}</div>
   <h3>Bar per guest</h3><div class="qbook">${['beerwine','standard','premium'].map(b=>R(b==='beerwine'?'beer & wine':b,`bar.${b}`,0.5)).join('')}</div>
   <h3>Add-ons per guest</h3><div class="qbook">${B.addons.map((a,i)=>R(a[1],`addons.${i}.2`,0.5)).join('')}</div>
+  <h3>Menu item upcharges <small class="muted">(per serving, by item name)</small></h3>${Object.keys(B.upcharges||{}).length?Object.keys(B.upcharges).map(n=>`<div class="qupl"><span>${esc(n)}</span><input type="number" min="0" step="0.5" data-qupn="${esc(n)}" value="${B.upcharges[n]}" aria-label="Upcharge per serving for ${esc(n)}"><button class="sm" data-qupdel="${esc(n)}" aria-label="Remove upcharge for ${esc(n)}">✕</button></div>`).join(''):'<p class="note" style="margin:0 0 6px">None yet. Add one with the +$ box next to a menu item in the quote builder.</p>'}
   <h3>Rentals per guest</h3><div class="qbook">${Object.keys(B.rent).map(s=>R(s,`rent.${s}`,0.5)).join('')}</div>
   <h3>Staff: bill rate and wage per hour</h3><div class="qbook">${B.roles.map((r,i)=>R(r[1]+' · bill',`roles.${i}.2`)+R(r[1]+' · wage',`roles.${i}.3`)).join('')}</div>
   <h3>Rules</h3><div class="qbook">${R('Food cost %','foodCost')}${R('Bar cost %','barCost')}${R('Rental cost %','rentCost')}${R('Labor burden %','burden')}${R('Overhead % of sales','overhead')}${R('Service charge %','service')}${R('Sales tax %','tax',0.25)}${R('Deposit %','deposit')}${R('Minimum ($)','minimum',50)}${R('Target margin %','target')}${R('Quote valid (days)','valid')}</div>
@@ -835,12 +847,19 @@ function qSetStatus(st){const q=S.qd;if(!q.no)qSaveCurrent();q.status=st;S.quote
  if(st==='Declined'&&q.lead){const l=(S.leads||[]).find(x=>x.id===q.lead);if(l)l.stage='Lost'}save();renderQuotes();if(typeof renderAI==='function')renderAI()}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.q){S.qd[d.q]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(['guests','style','bar'].includes(d.q))S.qd.crew=null;save();renderQuotes();return}
- if(d.qmi){const [i,f]=d.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='n'){m.n=t.value;save()}return}
+ if(d.qmi){const [i,f]=d.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='n'){const U=S.qbook.upcharges||{},was=+U[m.n]>0;m.n=t.value;save();
+  if(was||+U[m.n]>0){qKeepFocus(renderQuotes);return}const u=document.querySelector(`[data-qup="${+i}"]`);if(u){u.disabled=!m.n.trim();u.value=''}}return}
  if(t.id==='qco'){S.qprop=S.qprop||{};S.qprop.company=t.value.slice(0,80);save();return}
- if(d.qcrew){const q=S.qd;q.crew=q.crew||qSuggestCrew(q);q.crew[d.qcrew]=+t.value||0;save();renderQuotes();return}
- if(d.qb){const ks=d.qb.split('.');let o=S.qbook;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=+t.value||0;save();renderQuotes()}});
+ if(t.id==='qcontact'){S.qprop=S.qprop||{};S.qprop.contact=t.value.slice(0,140);save();return}
+ if(t.id==='qterms'){S.qprop=S.qprop||{};S.qprop.terms=t.value.slice(0,2000);save();return}
+ if(d.qup!==undefined){const m=(S.qd.menu||[])[+d.qup];if(m&&m.n){const v=Math.max(0,+t.value||0);if(v>0)S.qbook.upcharges[m.n]=v;else delete S.qbook.upcharges[m.n];save();qKeepFocus(renderQuotes)}return}
+ if(d.qupn!==undefined){const v=Math.max(0,+t.value||0);S.qbook.upcharges[d.qupn]=v;save();qKeepFocus(renderQuotes);return}
+ if(d.qcrew){const q=S.qd;q.crew=q.crew||qSuggestCrew(q);q.crew[d.qcrew]=+t.value||0;save();qKeepFocus(renderQuotes);return}
+ if(d.qb){const ks=d.qb.split('.');let o=S.qbook;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=+t.value||0;save();qKeepFocus(renderQuotes)}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.qmi){const [i,f]=t.dataset.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='c'&&QCOURSES.includes(t.value)){m.c=t.value;save()}return}
+ if(t.id==='qshownotes'){S.qprop=S.qprop||{};S.qprop.shownotes=t.checked;save();return}
+ if(t.id==='qlogo'&&t.files&&t.files[0]){qLoadLogo(t.files[0]);return}
  if(t.id==='qmenufrom'&&t.value){const n=qAddMenuFrom(t.value);renderQuotes();$('#qmenufrom').focus();$('#qmsg').innerHTML=`<p class="note">${n?`Added ${n} menu item${n>1?'s':''}. Names are copied as written; rename or remove any of them.`:'Those items are already on the menu.'}</p>`;return}
  if(t.dataset.qadd){S.qd.addons=S.qd.addons||{};S.qd.addons[t.dataset.qadd]=t.checked;save();renderQuotes()}
  if(t.id==='qfromlead'&&t.value){const l=(S.leads||[]).find(x=>x.id==t.value);if(l){S.qd=qFromLead(l);save();renderQuotes();$('#qmsg').innerHTML=`<p class="note">Started from inquiry #${l.id}. Check the menu tier, bar and crew before saving.</p>`}}});
@@ -849,6 +868,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.qtier){S.qd.tier=d.qtier;save();renderQuotes();return}
  if(d.qopen){const [no,v]=d.qopen.split('|').map(Number),x=S.quotes.find(y=>y.no===no&&y.v===v);if(x){const {total,margin,until,saved,...q}=JSON.parse(JSON.stringify(x));S.qd=q;save();renderQuotes();scrollTo({top:0,behavior:'smooth'})}return}
  if(b.id==='qnew'){S.qd=QDEF();save();renderQuotes();return}
+ if(d.qupdel!==undefined){delete S.qbook.upcharges[d.qupdel];save();renderQuotes();$('#qbookreset').focus();return}
+ if(b.id==='qlogodel'){S.qprop=S.qprop||{};delete S.qprop.logo;save();renderPropSet();$('#qlogo').focus();$('#qpsmsg').textContent='Logo removed.';return}
  if(b.id==='qcrewreset'){S.qd.crew=null;save();renderQuotes();return}
  if(b.id==='qmenuadd'){S.qd.menu=S.qd.menu||[];S.qd.menu.push({n:'',c:'Entree',t:[],s:null});save();renderQuotes();const ins=document.querySelectorAll('[data-qmi$="|n"]');if(ins.length)ins[ins.length-1].focus();return}
  if(b.id==='qmenuclear'){S.qd.menu=[];save();renderQuotes();$('#qmenuadd').focus();return}
@@ -864,7 +885,32 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='qcsv'){if(!S.quotes.length){$('#qmsg').innerHTML='<p class="note">No saved quotes to export yet.</p>';return}
   const csv='Quote,Version,Event,Client,Date,Guests,Style,Tier,Total,Margin %,Status,Valid until\n'+S.quotes.map(x=>[`Q-${x.no}`,x.v,`"${(x.name||'').replace(/"/g,'""')}"`,`"${(x.client||'').replace(/"/g,'""')}"`,x.date,x.guests,x.style,x.tier,x.total.toFixed(2),x.margin.toFixed(1),x.status,x.until].join(',')).join('\n');
   try{const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='showcall-quotes.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},500);$('#qmsg').innerHTML=`<p class="note">Exported ${S.quotes.length} quote versions.</p>`}catch(_){$('#qmsg').innerHTML='<p class="note">Downloads are blocked in this preview. Use the installed app.</p>'}}});
-renderQuotes();
+/* Proposal settings: company name, contact line, logo and extra terms, saved with the owner portal state on this device. */
+function renderPropSet(){const P=S.qprop||{};
+ $('#qpsbody').innerHTML=`<div class="qps-set">
+  <label>Company name on proposals<input id="qco" value="${esc(P.company||'')}" placeholder="Your Catering Company" maxlength="80"></label>
+  <label>Contact line <small>(shown under your name; optional)</small><input id="qcontact" value="${esc(P.contact||'')}" placeholder="e.g. events@example.com · example.com" maxlength="140"></label>
+  <div><label>Logo <small>(PNG, JPEG or WebP; resized to fit)</small><input id="qlogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+   <div class="qlogoprev" style="margin-top:6px">${qLogoOK(P.logo)?`<img src="${P.logo}" alt="Current proposal logo"><button class="sm" id="qlogodel">Remove logo</button>`:'<small class="muted">No logo yet.</small>'}</div></div>
+  <label>Extra terms <small>(one per line, added after the standard terms)</small><textarea id="qterms" rows="3" maxlength="2000" placeholder="e.g. Cancellations within 14 days forfeit the deposit.">${esc(P.terms||'')}</textarea></label>
+ </div>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" id="qshownotes" ${P.shownotes?'checked':''}>Show menu item notes from BEO templates and drafts on the proposal (word for word)</label>
+ <p class="note" id="qpsmsg" role="status" style="margin:4px 0 0"></p>`}
+function qLoadLogo(f){const msg=t=>{$('#qpsmsg').textContent=t};
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)){msg('Use a PNG, JPEG or WebP image.');return}
+ if(f.size>5e6){msg('That image is over 5 MB. Pick a smaller one.');return}
+ const r=new FileReader();r.onerror=()=>msg('Could not read that image.');r.onload=()=>{const img=new Image();img.onerror=()=>msg('Could not read that image.');img.onload=()=>{
+  const k=Math.min(1,480/img.width,160/img.height),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  cv.getContext('2d').drawImage(img,0,0,w,h);let u=cv.toDataURL('image/png');if(u.length>150000)u=cv.toDataURL('image/jpeg',.85);
+  if(!qLogoOK(u)||u.length>200000){msg('That logo is too detailed to store. Try a simpler or smaller image.');return}
+  S.qprop=S.qprop||{};const old=S.qprop.logo;S.qprop.logo=u;if(save()===false){S.qprop.logo=old;msg('Not enough storage on this device for that logo. Try a smaller image.');return}renderPropSet();msg('Logo saved. It shows at the top of every proposal.');$('#qlogo').focus()};img.src=r.result};r.readAsDataURL(f)}
+/* Re-rendering replaces inputs; put keyboard focus (and the caret) back where the person was typing. */
+function qKeepFocus(fn){const a=document.activeElement;let sel=null,pos=null;
+ if(a&&a.dataset)for(const k of ['qb','qup','qupn','qcrew','qmi'])if(a.dataset[k]!==undefined){sel=`[data-${k}="${CSS.escape(a.dataset[k])}"]`;break}
+ try{pos=a&&a.type!=='number'?a.selectionStart:null}catch(_){}
+ fn();if(!sel)return;const n=document.querySelector(sel);if(!n||n===document.activeElement)return;n.focus();
+ try{if(n.type==='number'){n.type='text';n.setSelectionRange(n.value.length,n.value.length);n.type='number'}else if(pos!=null)n.setSelectionRange(pos,pos)}catch(_){}}
+renderPropSet();renderQuotes();
 }
 </script>
 <script>/* Wide tables scroll sideways on phones: make each scroll box reachable by keyboard and named for screen readers. */

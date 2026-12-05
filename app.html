@@ -191,6 +191,7 @@ s.muted{text-decoration:line-through}
 </head>
 <body>
 <div id="app"></div>
+<div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="store.js"></script>
 <script>
 {
@@ -399,7 +400,7 @@ function liveView(){
  return `<main class="live" id="main" aria-label="Live Mode"><h1 class="sr">Live Mode</h1>
  <div class="lbar"><span class="time" aria-live="off">${fmt(S.clock)}</span>
   <span class="chips"><button data-act="play" aria-pressed="${S.play}" aria-label="${S.play?'Pause demo clock':'Play demo clock'}">${S.play?'❚❚':'▶'}</button><button class="pri" data-act="live-off">Exit Live Mode</button></span></div>
- <div class="lcol"><section class="lnow ${cls}" aria-live="polite"><span class="muted">${p?'Right now':'Now'} · ${esc(S.me)}</span>
+ <div class="lcol"><section class="lnow ${cls}"><span class="muted">${p?'Right now':'Now'} · ${esc(S.me)}</span>
   <div class="big">${p?'SERVICE STOPS':esc(cb?cb.label:'Before call time')}</div>
   ${p?'<div class="lnext">No food service, no clearing. Stay still and out of sightlines.</div>':''}
   ${tg?`<div class="lcd" id="lcd" role="timer" aria-label="Time until ${esc(tg.label)}">${mmss(tg.t-S.clock)}</div><div class="lnext">until <b>${esc(tg.label)}</b> at ${fmt(tg.t)}</div>`:'<div class="lnext">No more beats tonight.</div>'}</section>
@@ -819,7 +820,22 @@ const TABS=[['shift','Shift',secShift],['team','Crew',secTeam],['chat','Chat',se
 function focusKey(el){if(!el||el===document.body||!el.tagName)return null;if(el.id)return '#'+CSS.escape(el.id);
  const a=[...el.attributes].filter(x=>x.name.startsWith('data-')).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');return a?el.tagName.toLowerCase()+a:null}
 function render(){const fk=focusKey(document.activeElement);render0();
- if(fk){let n=null;try{n=document.querySelector(fk)}catch(e){}if(n&&n!==document.activeElement)n.focus({preventScroll:true})}}
+ if(fk){let n=null;try{n=document.querySelector(fk)}catch(e){}if(n&&n!==document.activeElement)n.focus({preventScroll:true})}
+ announce()}
+/* Screen readers hear only what changed (a new beat, a pause, a new cue, a delay), once, in a region that stays put.
+   The Now card and countdown re-render every sim-minute and are not live regions, so nothing is re-read on each tick. */
+let annKey=null;
+function announce(){const el=document.getElementById('announce');if(!el||!S.started){annKey=null;return}
+ const cb=curBeat(),p=paused(),c=cues().find(x=>x.id===S.cue),L=[...S.late].reverse().find(x=>S.fired.includes(x.id));
+ const k={p:!!p,b:cb?cb.label:'',c:c?c.id:'',l:L?L.id:''};
+ if(annKey===null){annKey=k;return}
+ const msg=[];
+ if(k.c!==annKey.c&&c)msg.push('Cue: '+c.title+'. '+(c.body||''));
+ else{if(k.p&&!annKey.p)msg.push('Service stops. No food service, no clearing.');else if(!k.p&&annKey.p)msg.push('Pause over. Service resumes.');
+  if(k.b!==annKey.b&&k.b&&!k.p)msg.push('Now: '+k.b+'.')}
+ if(k.l!==annKey.l&&L&&!(c&&c.id===L.id))msg.push(L.undo?'Schedule restored.':'Running '+L.mins+' minutes late.');
+ annKey=k;if(!msg.length)return;
+ el.textContent='';setTimeout(()=>{el.textContent=msg.join(' ').replace(/\s+/g,' ').trim()},60)}
 function render0(){
  const fl=S.lay==='floor';document.body.classList.toggle('tabs-on',fl);
  const app=$('#app');app.className='lay-'+S.lay;
