@@ -2,7 +2,7 @@
      python3 -m http.server 8765 &      (serve the folder)
      node tests/smoke.js                (needs Playwright: npm i -D playwright, or puppeteer-core with CHROME=/path)
    Checks: no page errors on all four pages, Live Mode, event codes, store.js, running late, crew locator,
-   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, per-item upcharges, proposal settings with logo and terms, BEO notes word for word, proposal with signature lines), Live Mode announcements, payroll export, BEO Studio, Ready taps,
+   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, per-item upcharges with rename carry-over and good-better-best totals, logo note in client text, proposal settings with logo and terms, BEO notes word for word, proposal with signature lines), Live Mode announcements, payroll export, BEO Studio, Ready taps,
    chat, tasks, games, watch voice, owner portal sections, website request form, skip links and focus, no sideways scroll at 390 px and 1300 px,
    and Live Mode on a 1024 x 768 landscape tablet. Exit code 1 on any failure. */
 const BASE = process.env.BASE || 'http://localhost:8765/';
@@ -251,6 +251,23 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('upcharge changes the total' + W, before !== await p.locator('#qout .qtot .r').innerText());
     ok('upcharge input keeps focus while typing' + W, await p.evaluate(() => document.activeElement && document.activeElement.dataset.qup === '0'));
     ok('price book lists the upcharge' + W, await p.locator('#qbook [data-qupn]').count() === 1);
+    // Renaming an item with an upcharge offers to carry it over (never automatic)
+    const SIR = 'Sirloin filet, herb butter, red wine demi';
+    await p.fill('[data-qmi="0|n"]', 'Sirloin filet X'); await p.keyboard.press('Tab'); await p.waitForTimeout(100);
+    ok('rename offers to carry the upcharge over' + W, await p.locator('#qmenumsg', { hasText: 'Carry it over' }).count() && await p.locator('#qcarryyes').count());
+    ok('rename does not move the upcharge on its own' + W, (await state(p, 'showcall-owner')).qbook.upcharges[SIR] === 6 && !(await state(p, 'showcall-owner')).qbook.upcharges['Sirloin filet X']);
+    await p.click('#qcarryno');
+    ok('"No thanks" leaves the upcharge on the old name' + W, (await state(p, 'showcall-owner')).qbook.upcharges[SIR] === 6 && !(await state(p, 'showcall-owner')).qbook.upcharges['Sirloin filet X'] && !(await p.locator('#qcarryyes').count()));
+    await p.fill('[data-qmi="0|n"]', SIR); await p.keyboard.press('Tab'); await p.waitForTimeout(100);
+    ok('renaming back to a priced name makes no offer' + W, !(await p.locator('#qcarryyes').count()));
+    await p.click('[data-qmi="0|n"]'); await p.keyboard.press('End'); await p.keyboard.type(' (8 oz)'); await p.keyboard.press('Tab'); await p.waitForTimeout(100);
+    ok('typing a rename also offers the carry-over' + W, await p.locator('#qcarryyes').count(), await p.locator('#qmenumsg').innerText());
+    await p.click('#qcarryyes');
+    const cu = (await state(p, 'showcall-owner')).qbook.upcharges;
+    ok('carry-over moves the upcharge to the new name' + W, cu[SIR + ' (8 oz)'] === 6 && !(SIR in cu), JSON.stringify(cu));
+    ok('carry-over keeps the priced line' + W, /Menu upgrade · Sirloin filet, herb butter, red wine demi \(8 oz\)/.test(await p.locator('#qout').innerText()));
+    ok('carry-over focuses the new +$ box' + W, await p.evaluate(() => document.activeElement && document.activeElement.dataset.qup === '0'));
+    ok('good-better-best shows upcharge totals' + W, (await p.locator('#qgbb .qgup', { hasText: 'menu upgrades' }).count()) === 3 && /incl\. \$408 menu upgrades/.test(await p.locator('#qgbb').innerText()), await p.locator('#qgbb').innerText());
     await p.click('[data-qb="minimum"]', { clickCount: 3 }); await p.keyboard.type('3000');
     ok('price book typing keeps focus' + W, (await state(p, 'showcall-owner')).qbook.minimum === 3000);
     await p.fill('[data-qb="minimum"]', '2500');
@@ -261,12 +278,14 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     await p.setInputFiles('#qlogo', { name: 'logo.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(300);
     ok('logo saved from upload' + W, /^data:image\/(png|jpeg);base64,/.test((await state(p, 'showcall-owner')).qprop.logo || ''));
     await p.click('#qprop');
+    ok('copied client text notes the logo is on the PDF' + W, await p.evaluate(() => /PDF proposal with our logo/.test((q => qClientText(q, qCalc(q)))(JSON.parse(localStorage.getItem('showcall-owner')).qd))));
     ok('proposal shows logo and contact line' + W, await p.locator('#qpropdoc img.qlogo').count() && await p.locator('#qpropdoc .qcontact', { hasText: 'events@example.com' }).count());
     ok('proposal shows extra terms' + W, await p.locator('#qpropdoc li', { hasText: 'Sample extra term two.' }).count());
     ok('proposal shows menu note word for word' + W, await p.locator('#qpropdoc small.qn', { hasText: NOTE }).count());
     ok('proposal shows upcharge line, still no cost' + W, /Menu upgrade/.test(await p.locator('#qpropdoc').innerText()) && !/margin|estimated cost|internal/i.test(await p.locator('#qpropdoc').innerText()));
     ok('proposal settings no sideways scroll' + W, await noSideScroll(p));
     await p.click('#qlogodel');
+    ok('no logo note in client text without a logo' + W, await p.evaluate(() => !/our logo/.test((q => qClientText(q, qCalc(q)))(JSON.parse(localStorage.getItem('showcall-owner')).qd))));
     ok('logo can be removed' + W, !(await state(p, 'showcall-owner')).qprop.logo);
     await p.evaluate(() => { window.print = () => { window.__printed = document.querySelector('#qprintbox .qsigs') ? 1 : 0; }; });
     await p.click('#qprint'); await p.waitForTimeout(150);

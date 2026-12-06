@@ -97,7 +97,7 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 .qflag{margin:2px 0;font-size:14.5px}.qflag.bad{color:var(--stop)}.qflag.warn{color:var(--warn)}.qflag.ok{color:var(--go)}
 .qgbb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .qopt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px}
-.qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt h3{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
+.qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt .qgup{display:block;color:var(--dim)}#qmenumsg:empty{display:none}.qcarry button{margin-left:4px}.qopt h3{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
 .qmenu{display:grid;gap:6px;margin-top:6px}.qmi{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em 7em auto;gap:6px;align-items:center}.qmi .qup{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--dim)}.qmi .qup input{width:100%;min-width:0}.qmi .qnote{grid-column:1/-1;font-size:12.5px;color:var(--dim);margin-top:-2px}
 .qps-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qps-set label{display:grid;gap:4px;font-size:13px;color:var(--dim)}.qps-set textarea{font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:70px}.qlogoprev{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qlogoprev img{max-height:48px;max-width:180px;background:#fff;border-radius:6px;padding:4px}.qupl{display:grid;grid-template-columns:minmax(0,1fr) 7em auto;gap:6px;align-items:center;margin-bottom:6px}.qupl input{min-width:0}#qpsmsg:empty{display:none}
 .qprop .qlogo{max-height:56px;max-width:220px;display:block;margin-bottom:6px}.qprop .qcontact{font-size:13px;color:#555}.qprop li small.qn{display:block}.qmi .qtags{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
@@ -276,6 +276,7 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
     <div class="qadd" id="qaddons"></div>
     <h3 style="margin:6px 0 0">Menu on the proposal <small class="muted">(item names for the client; the price comes from the menu tier)</small></h3>
     <div id="qmenu"></div>
+    <div id="qmenumsg" role="status" aria-live="polite"></div>
     <h3 style="margin:6px 0 0">Crew <small class="muted">(suggested from guest count; edit any number)</small></h3>
     <div id="qcrew"></div>
     <label style="display:grid;gap:4px">Notes for the client<textarea data-q="notes" rows="2" style="font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px"></textarea></label>
@@ -761,7 +762,7 @@ function qFlags(q,c){const B=S.qbook,f=[];
 function qClientText(q,c){const lines=c.lines.map(l=>`  ${l.t} (${l.d}): ${QM(l.a)}`).join('\n');const B=S.qbook;
  const until=new Date(Date.now()+B.valid*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
  const M=(q.menu||[]).filter(m=>m.n&&m.n.trim()),P=S.qprop||{},menu=M.length?'Menu\n'+QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`  ${k}\n`+M.filter(m=>m.c===k).map(m=>`    ${m.n}${m.t&&m.t.length?' ('+m.t.join(', ')+')':''}${P.shownotes&&m.note?'\n      '+m.note:''}`).join('\n')).join('\n')+'\n\n':'',terms=qTerms().map(t=>'  '+t).join('\n');
- return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${menu}${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.${terms?'\n\nTerms\n'+terms:''}`}
+ return `Quote ${q.no?('Q-'+q.no+(q.v>1?' v'+q.v:'')):'(draft)'}\n${q.name||'Your event'}${q.client?' · '+q.client:''}${q.date?' · '+new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''}\n${q.guests} guests\n\n${menu}${lines}\n${c.disc?`  Discount (${q.disc}%): -${QM(c.disc)}\n`:''}  Service charge (${B.service}%): ${QM(c.svc)}\n  Sales tax (${B.tax}%): ${QM(c.tax)}\n\nTotal: ${QM(c.total)} (about ${QM(c.per)} per guest)\nDeposit to reserve the date (${B.deposit}%): ${QM(c.deposit)}\n\n${q.notes?q.notes+'\n\n':''}This quote is valid until ${until}. Final pricing is confirmed with your guaranteed guest count.${qLogoOK(P.logo)?'\n\nA printable PDF proposal with our logo and signature lines is available; just ask.':''}${terms?'\n\nTerms\n'+terms:''}`}
 function qTerms(){return String((S.qprop&&S.qprop.terms)||'').split('\n').map(t=>t.trim()).filter(Boolean).slice(0,20)}
 function qLogoOK(u){return typeof u==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u)}
 /* Menu items on a quote come from the shared BEO templates (templates.js) or the BEO Studio draft.
@@ -817,7 +818,7 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
   <div>${fl.map(f=>`<p class="qflag ${f[0]}">${f[0]==='ok'?'✓':f[0]==='bad'?'⚠':'•'} ${esc(f[1])}</p>`).join('')}</div>
   <div class="chips"><button class="pri" id="qsave">${q.no?'Save new version':'Save quote'}</button><button id="qcopy">Approve &amp; copy for client</button><button id="qprop">Proposal preview</button><button id="qprint">Print proposal / PDF</button>${q.no&&q.status!=='Accepted'?`<button id="qaccept">Mark accepted</button><button id="qdecline">Mark declined</button>`:''}${q.status==='Accepted'?'<a class="btn" href="beo.html">Open BEO Studio →</a>':''}</div>
   <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. The proposal has signature lines for the client and you; print it or save it as a PDF. Set your company name, logo and terms under Proposal settings. Nothing is sent, signed or charged from here.</p>`;
- $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small><button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
+ $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t),up=cc.lines.filter(l=>l.k.startsWith('up:')).reduce((a,l)=>a+l.a,0);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small>${up?`<small class="qgup">incl. ${QM0(up)} menu upgrades</small>`:''}<button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
  const all=S.quotes;const open=all.filter(x=>['Draft','Approved','Sent'].includes(x.status)),won=all.filter(x=>x.status==='Accepted'),dec=all.filter(x=>x.status==='Declined');
  const avgM=all.length?all.reduce((a,x)=>a+x.margin,0)/all.length:null;
  $('#qkpi').innerHTML=[[open.length,'open quotes'],[QM0(open.reduce((a,x)=>a+x.total,0)),'value of open quotes'],[won.length+dec.length?Math.round(won.length/(won.length+dec.length)*100)+'%':'—','win rate (accepted ÷ decided)'],[avgM==null?'—':avgM.toFixed(1)+'%','average quoted margin']].map(k=>`<div class="kpi"><div class="n">${k[0]}</div><small>${k[1]}</small><span class="src real">Live</span></div>`).join('');
@@ -847,7 +848,7 @@ function qSetStatus(st){const q=S.qd;if(!q.no)qSaveCurrent();q.status=st;S.quote
  if(st==='Declined'&&q.lead){const l=(S.leads||[]).find(x=>x.id===q.lead);if(l)l.stage='Lost'}save();renderQuotes();if(typeof renderAI==='function')renderAI()}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.q){S.qd[d.q]=t.type==='number'?(t.value===''?'':+t.value):t.value;if(['guests','style','bar'].includes(d.q))S.qd.crew=null;save();renderQuotes();return}
- if(d.qmi){const [i,f]=d.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='n'){const U=S.qbook.upcharges||{},was=+U[m.n]>0;m.n=t.value;save();
+ if(d.qmi){const [i,f]=d.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='n'){const U=S.qbook.upcharges||{},was=+U[m.n]>0;if(!(i in qRen))qRen[i]=m.n;m.n=t.value;save();
   if(was||+U[m.n]>0){qKeepFocus(renderQuotes);return}const u=document.querySelector(`[data-qup="${+i}"]`);if(u){u.disabled=!m.n.trim();u.value=''}}return}
  if(t.id==='qco'){S.qprop=S.qprop||{};S.qprop.company=t.value.slice(0,80);save();return}
  if(t.id==='qcontact'){S.qprop=S.qprop||{};S.qprop.contact=t.value.slice(0,140);save();return}
@@ -856,6 +857,9 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.qupn!==undefined){const v=Math.max(0,+t.value||0);S.qbook.upcharges[d.qupn]=v;save();qKeepFocus(renderQuotes);return}
  if(d.qcrew){const q=S.qd;q.crew=q.crew||qSuggestCrew(q);q.crew[d.qcrew]=+t.value||0;save();qKeepFocus(renderQuotes);return}
  if(d.qb){const ks=d.qb.split('.');let o=S.qbook;ks.slice(0,-1).forEach(k=>o=o[k]);o[ks[ks.length-1]]=+t.value||0;save();qKeepFocus(renderQuotes)}});
+document.addEventListener('focusout',e=>{const t=e.target;if(!t.isConnected||!t.dataset||!t.dataset.qmi)return;const k=t.dataset.qmi,[i,f]=k.split('|');if(f!=='n')return;
+ /* A re-render while typing removes the focused field (Chrome fires focusout then) and qKeepFocus puts focus straight back, so check after it settles. */
+ setTimeout(()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.qmi===k)return;qRenameDone(+i)},0)});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.qmi){const [i,f]=t.dataset.qmi.split('|'),m=(S.qd.menu||[])[+i];if(m&&f==='c'&&QCOURSES.includes(t.value)){m.c=t.value;save()}return}
  if(t.id==='qshownotes'){S.qprop=S.qprop||{};S.qprop.shownotes=t.checked;save();return}
@@ -867,13 +871,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.toquote){const l=(S.leads||[]).find(x=>x.id==d.toquote);if(l){S.qd=qFromLead(l);save();renderQuotes();location.hash='#quotes'}return}
  if(d.qtier){S.qd.tier=d.qtier;save();renderQuotes();return}
  if(d.qopen){const [no,v]=d.qopen.split('|').map(Number),x=S.quotes.find(y=>y.no===no&&y.v===v);if(x){const {total,margin,until,saved,...q}=JSON.parse(JSON.stringify(x));S.qd=q;save();renderQuotes();scrollTo({top:0,behavior:'smooth'})}return}
- if(b.id==='qnew'){S.qd=QDEF();save();renderQuotes();return}
+ if(b.id==='qnew'){qCarry=null;$('#qmenumsg').innerHTML='';S.qd=QDEF();save();renderQuotes();return}
+ if(b.id==='qcarryyes'&&qCarry){const {from,to}=qCarry,U=S.qbook.upcharges,v=+U[from];qCarry=null;if(v>0){U[to]=v;const keep=qNameUsed(from);if(!keep)delete U[from];save();renderQuotes();
+   $('#qmenumsg').innerHTML=`<p class="note">Carried ${esc(QM(v))} per serving over to “${esc(to)}”.${keep?` “${esc(from)}” keeps its upcharge too, because a saved quote or another menu row still uses that name.`:''}</p>`;const n=(S.qd.menu||[]).findIndex(m=>m.n===to);const u=document.querySelector(`[data-qup="${n}"]`);if(u)u.focus()}return}
+ if(b.id==='qcarryno'){qCarry=null;$('#qmenumsg').innerHTML='<p class="note">Left the upcharge on the old name. You can set one for the new name with its +$ box.</p>';return}
  if(d.qupdel!==undefined){delete S.qbook.upcharges[d.qupdel];save();renderQuotes();$('#qbookreset').focus();return}
  if(b.id==='qlogodel'){S.qprop=S.qprop||{};delete S.qprop.logo;save();renderPropSet();$('#qlogo').focus();$('#qpsmsg').textContent='Logo removed.';return}
  if(b.id==='qcrewreset'){S.qd.crew=null;save();renderQuotes();return}
  if(b.id==='qmenuadd'){S.qd.menu=S.qd.menu||[];S.qd.menu.push({n:'',c:'Entree',t:[],s:null});save();renderQuotes();const ins=document.querySelectorAll('[data-qmi$="|n"]');if(ins.length)ins[ins.length-1].focus();return}
- if(b.id==='qmenuclear'){S.qd.menu=[];save();renderQuotes();$('#qmenuadd').focus();return}
- if(d.qmidel!==undefined){const i=+d.qmidel;(S.qd.menu||[]).splice(i,1);save();renderQuotes();const r=document.querySelector(`[data-qmidel="${Math.min(i,(S.qd.menu||[]).length-1)}"]`)||$('#qmenuadd');r&&r.focus();return}
+ if(b.id==='qmenuclear'){for(const k in qRen)delete qRen[k];qCarry=null;$('#qmenumsg').innerHTML='';S.qd.menu=[];save();renderQuotes();$('#qmenuadd').focus();return}
+ if(d.qmidel!==undefined){const i=+d.qmidel;for(const k in qRen)delete qRen[k];qCarry=null;$('#qmenumsg').innerHTML='';(S.qd.menu||[]).splice(i,1);save();renderQuotes();const r=document.querySelector(`[data-qmidel="${Math.min(i,(S.qd.menu||[]).length-1)}"]`)||$('#qmenuadd');r&&r.focus();return}
  if(b.id==='qprop'){const q=S.qd,c=qCalc(q);$('#qmsg').innerHTML=qProposalHTML(q,c)+'<p class="note">This is what the client sees: no costs or margin. Use "Print proposal / PDF" to save or print it.</p>';const p=$('#qpropdoc');if(p){p.setAttribute('tabindex','-1');p.focus();p.scrollIntoView({block:'start'})}return}
  if(b.id==='qsave'){qSaveCurrent();renderQuotes();$('#qmsg').innerHTML=`<p class="note">Saved Q-${S.qd.no}${S.qd.v>1?' v'+S.qd.v:''}. Earlier versions stay in the list.</p>`;return}
  if(b.id==='qcopy'){const q=S.qd,c=qCalc(q);qSaveCurrent('Approved');const txt=qClientText(q,c);try{navigator.clipboard.writeText(txt)}catch(_){}renderQuotes();$('#qmsg').innerHTML=`<p class="note">Approved and copied Q-${q.no}${q.v>1?' v'+q.v:''}. Paste it into your email; mark it accepted when the client says yes.</p><pre class="qpre">${esc(txt)}</pre>`;return}
@@ -905,6 +912,13 @@ function qLoadLogo(f){const msg=t=>{$('#qpsmsg').textContent=t};
   if(!qLogoOK(u)||u.length>200000){msg('That logo is too detailed to store. Try a simpler or smaller image.');return}
   S.qprop=S.qprop||{};const old=S.qprop.logo;S.qprop.logo=u;if(save()===false){S.qprop.logo=old;msg('Not enough storage on this device for that logo. Try a smaller image.');return}renderPropSet();msg('Logo saved. It shows at the top of every proposal.');$('#qlogo').focus()};img.src=r.result};r.readAsDataURL(f)}
 /* Re-rendering replaces inputs; put keyboard focus (and the caret) back where the person was typing. */
+/* Upcharges are keyed by item name, so a rename would drop one. qRen remembers each menu row's name from before the rename
+   started; when the name field loses focus we offer (never auto-apply) to carry the upcharge over to the new name. */
+const qRen={};let qCarry=null;
+function qRenameDone(i){if(!(i in qRen))return;const from=qRen[i];delete qRen[i];const m=(S.qd.menu||[])[i],U=S.qbook.upcharges||{},box=$('#qmenumsg');if(!box)return;
+ if(!m||!m.n||!m.n.trim()||m.n===from||!(+U[from]>0)||+U[m.n]>0){return}
+ qCarry={from,to:m.n};box.innerHTML=`<p class="note qcarry">“${esc(from)}” had a ${QM(+U[from])} upcharge per serving. Carry it over to “${esc(m.n)}”? <button class="sm" id="qcarryyes">Carry it over</button> <button class="sm" id="qcarryno">No thanks</button></p>`}
+function qNameUsed(n){return (S.qd.menu||[]).some(m=>m.n===n)||S.quotes.some(x=>(x.menu||[]).some(m=>m.n===n))}
 function qKeepFocus(fn){const a=document.activeElement;let sel=null,pos=null;
  if(a&&a.dataset)for(const k of ['qb','qup','qupn','qcrew','qmi'])if(a.dataset[k]!==undefined){sel=`[data-${k}="${CSS.escape(a.dataset[k])}"]`;break}
  try{pos=a&&a.type!=='number'?a.selectionStart:null}catch(_){}
