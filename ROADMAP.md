@@ -5,24 +5,26 @@ Items marked **(Dana)** need Dana to do something, such as create an account, ap
 
 ## Next up
 1. Web Push server design (VAPID). The service worker already handles `push`. Write the server as a small, documented function ready to deploy (code only, nothing deployed). **(Dana)**: choose a host to run it. The 2026-11-29 research notes FCM is still no-cost; that suggestion is not yet accepted.
-2. Owner portal heading structure: each section has its own h1 (only the visible one is exposed, so axe passes). Consider one page h1 with h2 sections when the portal is next restructured.
-3. Price book tidy-up: upcharges left on names no menu or saved quote uses any more could be flagged in the price book ("not used by any quote") so the owner can remove them. Nothing removed automatically.
-4. Screen-reader check by a person (VoiceOver/TalkBack) of Live Mode announcements and BEO Studio rows; automated checks pass.
-5. Research suggestions waiting for Dana's yes (not acted on): from 2026-11-28, replace Prismm with an uploaded floor plan, one-tap "push all later cues by N minutes" with a watch alert, a low-cost model test sheet for BEO filling; from 2026-11-29, "BEO changed" detection (push only changed lines after manager approval), FCM for push alerts, a one-page crew locator privacy notice with locked defaults; from 2026-12-05, a read-only Showcall MCP connector (next cue, who is checked into a zone; no writes), per-person locator opt-in with a "decline" that still delivers cues plus an owner-portal state notice generator (CT, ME, MN rules), and two small document models added to the BEO extraction test.
-6. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
-7. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
-8. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
-9. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
+2. Price book: optional "Remove all unused upcharges" button with a confirm step (one tap clears the flagged rows; still never automatic).
+3. Screen-reader check by a person (VoiceOver/TalkBack) of Live Mode announcements and BEO Studio rows; automated checks pass.
+4. Research suggestions waiting for Dana's yes (not acted on): from 2026-11-28, replace Prismm with an uploaded floor plan, one-tap "push all later cues by N minutes" with a watch alert, a low-cost model test sheet for BEO filling; from 2026-11-29, "BEO changed" detection (push only changed lines after manager approval), FCM for push alerts, a one-page crew locator privacy notice with locked defaults; from 2026-12-05, a read-only Showcall MCP connector (next cue, who is checked into a zone; no writes), per-person locator opt-in with a "decline" that still delivers cues plus an owner-portal state notice generator (CT, ME, MN rules), and two small document models added to the BEO extraction test; from 2026-12-06, an "Ask Showcall" read-only question box for managers, NFC tap-in tags for venue zones, and Agora as a calling candidate next to Twilio.
+5. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
+6. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
+7. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
+8. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
 
 ## Waiting on Dana
 - Turn on GitHub Pages: Settings › Pages › main / root.
 - Pick a backend host for shared logins (Supabase, Firebase or similar). Each needs Dana's account. This is now the one thing that makes event codes work across phones: `store.js` is ready for it.
-- Daily Research reports end with three suggestions each (9 open now, listed in Next up item 5; the 12-05 locator opt-in and state notice idea touches workplace-monitoring laws, so worth a look). Reply yes on any (a comment on the report works) and the build task will pick it up.
+- Daily Research reports end with three suggestions each (12 open now, listed in Next up item 4; the 12-05 locator opt-in and state notice idea touches workplace-monitoring laws, so worth a look). Reply yes on any (a comment on the report works) and the build task will pick it up.
 - Check the new proposal settings with your real company name and logo on your own device (they stay in your browser, never in the repo).
 - Pick a form endpoint for the website request form (Formspree, Basin or a Google Form).
 - Approve any paid service before it's added.
 
 ## Done
+- 2026-12-07: Owner portal headings: one page h1 ("Showcall owner portal", screen-reader only) with h2 section titles, h3 card titles and h4 sub-headings; styles remapped so the look is unchanged.
+- 2026-12-07: Price book flags upcharges on item names that no saved quote or current menu row uses ("not used by any quote", with a count note). Nothing removed automatically.
+- 2026-12-07: Smoke tests 278 -> 286 checks (unused upcharge flag, kept until removed, flag clears; one h1 on every owner section); a11y clean at 390 and 1300 px.
 - 2026-12-06: Renaming a quote menu item that has an upcharge now offers to carry it over to the new name ("Carry it over" / "No thanks", never automatic). The old price-book entry stays when a saved quote or another row still uses that name.
 - 2026-12-06: Good · better · best cards show "incl. $N menu upgrades" when upcharges apply.
 - 2026-12-06: Copied client text notes that a PDF proposal with the logo is available, when a logo is set.
