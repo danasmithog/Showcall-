@@ -2,7 +2,7 @@
      python3 -m http.server 8765 &      (serve the folder)
      node tests/smoke.js                (needs Playwright: npm i -D playwright, or puppeteer-core with CHROME=/path)
    Checks: no page errors on all four pages, Live Mode, event codes, store.js, running late, crew locator,
-   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, per-item upcharges with rename carry-over and good-better-best totals, logo note in client text, proposal settings with logo and terms, BEO notes word for word, proposal with signature lines), Live Mode announcements, payroll export, BEO Studio, Ready taps,
+   Ready carry-over after a delay and team counts, quotes (menu from BEO templates, per-item upcharges with rename carry-over and unused flags and good-better-best totals, logo note in client text, proposal settings with logo and terms, BEO notes word for word, proposal with signature lines), Live Mode announcements, payroll export, BEO Studio, Ready taps,
    chat, tasks, games, watch voice, owner portal sections, website request form, skip links and focus, no sideways scroll at 390 px and 1300 px,
    and Live Mode on a 1024 x 768 landscape tablet. Exit code 1 on any failure. */
 const BASE = process.env.BASE || 'http://localhost:8765/';
@@ -268,6 +268,14 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('carry-over keeps the priced line' + W, /Menu upgrade · Sirloin filet, herb butter, red wine demi \(8 oz\)/.test(await p.locator('#qout').innerText()));
     ok('carry-over focuses the new +$ box' + W, await p.evaluate(() => document.activeElement && document.activeElement.dataset.qup === '0'));
     ok('good-better-best shows upcharge totals' + W, (await p.locator('#qgbb .qgup', { hasText: 'menu upgrades' }).count()) === 3 && /incl\. \$408 menu upgrades/.test(await p.locator('#qgbb').innerText()), await p.locator('#qgbb').innerText());
+    // Price book tidy-up: upcharges on names no quote or menu row uses are flagged, never removed automatically
+    await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('showcall-owner')); o.qbook.upcharges['Retired sample dish'] = 4; localStorage.setItem('showcall-owner', JSON.stringify(o)); });
+    await p.reload(); await p.waitForTimeout(300);
+    ok('price book flags an upcharge no quote uses' + W, await p.locator('#qbook .qupl', { hasText: 'Retired sample dish' }).locator('.qunusedtag').count() === 1 && /1 upcharge is not used by any quote/.test(await p.locator('#qbook .qunused').innerText()));
+    ok('upcharge in use is not flagged' + W, await p.locator('#qbook .qupl', { hasText: SIR + ' (8 oz)' }).locator('.qunusedtag').count() === 0);
+    ok('unused upcharge is kept until removed' + W, (await state(p, 'showcall-owner')).qbook.upcharges['Retired sample dish'] === 4);
+    await p.click('[data-qupdel="Retired sample dish"]');
+    ok('removing it clears the flag' + W, !('Retired sample dish' in (await state(p, 'showcall-owner')).qbook.upcharges) && !(await p.locator('#qbook .qunused').count()) && (await state(p, 'showcall-owner')).qbook.upcharges[SIR + ' (8 oz)'] === 6);
     await p.click('[data-qb="minimum"]', { clickCount: 3 }); await p.keyboard.type('3000');
     ok('price book typing keeps focus' + W, (await state(p, 'showcall-owner')).qbook.minimum === 3000);
     await p.fill('[data-qb="minimum"]', '2500');
@@ -306,7 +314,7 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     // Owner portal: every section opens
     for (const s of ['overview', 'profit', 'events', 'aisales', 'sales', 'people', 'payroll', 'finance', 'legal', 'security', 'integrations', 'approvals', 'governance']) {
       await p.goto(BASE + 'owner.html#' + s); await p.waitForTimeout(80);
-      ok(`owner section ${s} shows` + W, await p.evaluate(s => { const el = document.getElementById('s-' + s); return !!el && el.offsetParent !== null && !!el.querySelector('h1'); }, s));
+      ok(`owner section ${s} shows` + W, await p.evaluate(s => { const el = document.getElementById('s-' + s); return !!el && el.offsetParent !== null && !!el.querySelector('h2') && document.querySelectorAll('h1').length === 1; }, s));
     }
     await p.goto(BASE + 'owner.html#payroll'); await p.waitForTimeout(300);
     await p.click('#payapprove');

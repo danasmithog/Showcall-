@@ -17,8 +17,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
 a{color:var(--gold)}
-h1,h2,h3{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05}h2{font-size:22px}h3{font-size:16.5px;font-family:var(--fb);font-weight:500}
+h1,h2,h3,h4{font-family:var(--fd);font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05}h3{font-size:22px}h4{font-size:16.5px;font-family:var(--fb);font-weight:500}
 header.top{position:sticky;top:0;z-index:5;background:#0b0c0fea;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .in{max-width:1320px;margin:0 auto;padding:10px max(16px,3vw);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:600 23px var(--fd);margin-right:auto}.brand b{color:var(--gold);font-weight:600}.brand svg{width:30px;height:30px}
@@ -97,12 +97,12 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 .qflag{margin:2px 0;font-size:14.5px}.qflag.bad{color:var(--stop)}.qflag.warn{color:var(--warn)}.qflag.ok{color:var(--go)}
 .qgbb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .qopt{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px}
-.qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt .qgup{display:block;color:var(--dim)}#qmenumsg:empty{display:none}.qcarry button{margin-left:4px}.qopt h3{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
+.qopt.on{box-shadow:inset 0 0 0 2px var(--gold)}.qopt .qgup{display:block;color:var(--dim)}#qmenumsg:empty{display:none}.qcarry button{margin-left:4px}.qopt h4{margin:0}.qopt .n{font:600 26px var(--fd);font-variant-numeric:tabular-nums}
 .qmenu{display:grid;gap:6px;margin-top:6px}.qmi{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em 7em auto;gap:6px;align-items:center}.qmi .qup{display:flex;align-items:center;gap:3px;font-size:12.5px;color:var(--dim)}.qmi .qup input{width:100%;min-width:0}.qmi .qnote{grid-column:1/-1;font-size:12.5px;color:var(--dim);margin-top:-2px}
-.qps-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qps-set label{display:grid;gap:4px;font-size:13px;color:var(--dim)}.qps-set textarea{font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:70px}.qlogoprev{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qlogoprev img{max-height:48px;max-width:180px;background:#fff;border-radius:6px;padding:4px}.qupl{display:grid;grid-template-columns:minmax(0,1fr) 7em auto;gap:6px;align-items:center;margin-bottom:6px}.qupl input{min-width:0}#qpsmsg:empty{display:none}
+.qps-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qps-set label{display:grid;gap:4px;font-size:13px;color:var(--dim)}.qps-set textarea{font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px;min-height:70px}.qlogoprev{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qlogoprev img{max-height:48px;max-width:180px;background:#fff;border-radius:6px;padding:4px}.qupl{display:grid;grid-template-columns:minmax(0,1fr) 7em auto;gap:6px;align-items:center;margin-bottom:6px}.qupl input{min-width:0}.qupl>span{overflow-wrap:anywhere}.qunusedtag{margin-left:6px;white-space:nowrap}#qpsmsg:empty{display:none}
 .qprop .qlogo{max-height:56px;max-width:220px;display:block;margin-bottom:6px}.qprop .qcontact{font-size:13px;color:#555}.qprop li small.qn{display:block}.qmi .qtags{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
 .qprop{background:#fff;color:#1a1a1a;border:1px solid var(--line);border-radius:12px;padding:22px;font:15px/1.5 Georgia,'Times New Roman',serif;display:grid;gap:14px}
-.qprop h2,.qprop h3{color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;margin:0}.qprop h2{font-size:26px}.qprop h3{font-size:17px;border-bottom:1px solid #ccc;padding-bottom:3px}
+.qprop h3,.qprop h4{color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;margin:0}.qprop h3{font-size:26px}.qprop h4{font-size:17px;border-bottom:1px solid #ccc;padding-bottom:3px}
 .qprop .qph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.qprop .qco{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#555}
 .qprop dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:0}.qprop dt{color:#555}.qprop dd{margin:0}
 .qprop table{width:100%;border-collapse:collapse}.qprop td{padding:4px 0;border-bottom:1px solid #e3e3e3;vertical-align:top;color:#1a1a1a}.qprop td.r{text-align:right;white-space:nowrap;padding-left:10px}.qprop small{color:#555}.qprop .tot td{border-top:2px solid #1a1a1a;border-bottom:0;font-weight:700}
@@ -138,10 +138,11 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
   <div class="meter"><b id="mtr">1 of 50</b>data sources connected<div class="bar"><i id="mtrbar" style="width:2%"></i></div><span style="display:block;margin-top:8px">Everything else is labeled <span class="src sample" style="margin:0">Sample</span> or <span class="src need" style="margin:0">Needs integration</span>.</span></div>
  </nav>
  <main id="main" tabindex="-1">
+ <h1 class="sr">Showcall owner portal</h1>
 
  <!-- OVERVIEW -->
  <section id="s-overview">
-  <h1>The whole business, one book.</h1>
+  <h2>The whole business, one book.</h2>
   <p class="lede">Every event, crew hour, flag, cue and tool in one place. Green numbers are measured from real documents. Blue numbers are sample figures to show the layout until a source is connected.</p>
   <div class="kpis">
    <div class="kpi"><div class="n">510</div><small>guests · sample gala (last event)</small><span class="src real">From BEO</span></div>
@@ -154,20 +155,20 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    <div class="kpi"><div class="n">31.4%</div><small>labor as % of event revenue</small><span class="src need">Needs Nowsta + accounting</span></div>
   </div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Flags caught by type</h2><span class="src real" style="margin:0">sample gala · real</span></div><div id="flagbars"></div>
+   <div class="card"><div class="ph"><h3>Flags caught by type</h3><span class="src real" style="margin:0">sample gala · real</span></div><div id="flagbars"></div>
     <p class="note">Every flag waited for a human. None was resolved by the software.</p></div>
-   <div class="card"><div class="ph"><h2>Events by week</h2><span class="src sample" style="margin:0">Sample</span></div><div id="weekbars"></div>
+   <div class="card"><div class="ph"><h3>Events by week</h3><span class="src sample" style="margin:0">Sample</span></div><div id="weekbars"></div>
     <p class="note">Fills from Nowsta shifts and uploaded BEOs once connected.</p></div>
   </div>
-  <div class="card"><div class="ph"><h2>What needs you</h2><a href="#approvals">Open approvals →</a></div><div id="needs"></div></div>
+  <div class="card"><div class="ph"><h3>What needs you</h3><a href="#approvals">Open approvals →</a></div><div id="needs"></div></div>
  </section>
 
  <!-- EVENTS -->
  <section id="s-events">
-  <h1>Events</h1><p class="lede">Every event's intake, flags, cue performance and close-out. The gala row is real; the rest are sample rows for layout.</p>
+  <h2>Events</h2><p class="lede">Every event's intake, flags, cue performance and close-out. The gala row is real; the rest are sample rows for layout.</p>
   <div class="card scroll"><table><thead><tr><th>Event</th><th>Date</th><th class="r">Guests</th><th>Docs</th><th class="r">Flags open</th><th class="r">Safety</th><th class="r">Cue ack</th><th class="r">Ran late</th><th>Source</th></tr></thead><tbody id="evrows"></tbody></table></div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>sample gala · post-event report</h2><span class="src real" style="margin:0">Real + demo run</span></div>
+   <div class="card"><div class="ph"><h3>sample gala · post-event report</h3><span class="src real" style="margin:0">Real + demo run</span></div>
     <div class="row"><span>Documents received</span><b>BEO · pack list · staffing</b></div>
     <div class="row"><span>Entrée covers (line items)</span><b>209 beef · 305 chix · 23 veg</b></div>
     <div class="row"><span>Covers awaiting confirmation</span><b>header vs line items</b></div>
@@ -175,16 +176,16 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
     <div class="row"><span>Aprons packed</span><b>44</b></div>
     <div class="row"><span>Timeline: BEO vs floor</span><b>Guests out 10:00 PM vs ~9:00 PM</b></div>
     <p class="note">As-run times, aprons returned and specials confirmed fill in from the planner board's close-out taps.</p></div>
-   <div class="card"><div class="ph"><h2>Venues &amp; clients</h2><span class="src sample" style="margin:0">Playbooks · sample</span></div>
-    <div class="row"><div><h3>Downtown Venue · Grand Hall</h3><small>Team entrance: side. Loading dock load-in. Trash by venue. Parking validation in vault.</small></div><span class="src real" style="margin:0">From BEO</span></div>
-    <div class="row"><div><h3>Sample Client</h3><small>First-time client. "Respectful, quiet, efficient" — presentations during dinner.</small></div><span class="src real" style="margin:0">From BEO</span></div>
-    <div class="row"><div><h3>Venue playbook entries</h3><small>Built from post-shift debriefs (Phase 5)</small></div><span class="src need" style="margin:0">Coming</span></div></div>
+   <div class="card"><div class="ph"><h3>Venues &amp; clients</h3><span class="src sample" style="margin:0">Playbooks · sample</span></div>
+    <div class="row"><div><h4>Downtown Venue · Grand Hall</h4><small>Team entrance: side. Loading dock load-in. Trash by venue. Parking validation in vault.</small></div><span class="src real" style="margin:0">From BEO</span></div>
+    <div class="row"><div><h4>Sample Client</h4><small>First-time client. "Respectful, quiet, efficient" — presentations during dinner.</small></div><span class="src real" style="margin:0">From BEO</span></div>
+    <div class="row"><div><h4>Venue playbook entries</h4><small>Built from post-shift debriefs (Phase 5)</small></div><span class="src need" style="margin:0">Coming</span></div></div>
   </div>
  </section>
 
  <!-- PEOPLE -->
  <section id="s-people">
-  <h1>HR &amp; people</h1><p class="lede">Staffing coverage, hiring, training and crew engagement — all at team and event level. Showcall never scores individual employees, and location data never reaches this portal.</p>
+  <h2>HR &amp; people</h2><p class="lede">Staffing coverage, hiring, training and crew engagement — all at team and event level. Showcall never scores individual employees, and location data never reaches this portal.</p>
   <div class="kpis">
    <div class="kpi"><div class="n">37</div><small>people across the two gala staffing sheets (shared roles counted once)</small><span class="src real">From staffing PDF</span></div>
    <div class="kpi"><div class="n">2</div><small>teams · 4 sections</small><span class="src real">From staffing PDF</span></div>
@@ -192,23 +193,23 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    <div class="kpi"><div class="n">72%</div><small>pre-shift briefs opened before doors</small><span class="src sample">Sample</span></div>
   </div>
   <div class="grid3">
-   <div class="card"><h2>Hiring pipeline</h2><div id="hire"></div><span class="src need" style="margin:0">Needs Workstream + Checkr</span></div>
-   <div class="card"><h2>Training</h2><div id="train"></div><span class="src need" style="margin:0">Needs Opus Training</span></div>
-   <div class="card"><h2>Crew engagement</h2><div id="engage"></div><span class="src sample" style="margin:0">Sample · team-level only</span></div>
+   <div class="card"><h3>Hiring pipeline</h3><div id="hire"></div><span class="src need" style="margin:0">Needs Workstream + Checkr</span></div>
+   <div class="card"><h3>Training</h3><div id="train"></div><span class="src need" style="margin:0">Needs Opus Training</span></div>
+   <div class="card"><h3>Crew engagement</h3><div id="engage"></div><span class="src sample" style="margin:0">Sample · team-level only</span></div>
   </div>
   <p class="note">Rosters, availability, shift offers and payroll stay in Nowsta. Showcall reads staffing in and hands confirmed hours back — it never accepts, declines or offers a shift by itself.</p>
  </section>
 
  <!-- FINANCE -->
  <section id="s-finance">
-  <h1>Accounting &amp; finance</h1><p class="lede">Revenue, labor, food cost, bar variance and waste per event — wired from the accounting, invoice and waste tools once connected. Savings stay at $0 until they're measured.</p>
+  <h2>Accounting &amp; finance</h2><p class="lede">Revenue, labor, food cost, bar variance and waste per event — wired from the accounting, invoice and waste tools once connected. Savings stay at $0 until they're measured.</p>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Cost per guest by event type</h2><span class="src sample" style="margin:0">Sample</span></div><div id="cpg"></div><p class="note">Labor from Nowsta hours; food from MarginEdge or Restaurant365 invoices; waste from Winnow or Leanpath.</p></div>
-   <div class="card"><div class="ph"><h2>Savings tracker</h2><span class="src stop" style="margin:0">Locked</span></div>
+   <div class="card"><div class="ph"><h3>Cost per guest by event type</h3><span class="src sample" style="margin:0">Sample</span></div><div id="cpg"></div><p class="note">Labor from Nowsta hours; food from MarginEdge or Restaurant365 invoices; waste from Winnow or Leanpath.</p></div>
+   <div class="card"><div class="ph"><h3>Savings tracker</h3><span class="src stop" style="margin:0">Locked</span></div>
     <div class="lock"><b>$0 claimed</b><span>Savings unlock only after 8+ weeks of baseline, a pilot that beats normal variation, and sign-off from whoever owns the data. Cash and freed-up capacity are counted separately.</span></div>
     <div class="row"><span>Baseline weeks collected</span><b>0 / 8</b></div><div class="row"><span>Pilots running</span><b>0 / 5</b></div></div>
   </div>
-  <div class="card scroll"><div class="ph"><h2>Where each number will come from</h2></div><table><thead><tr><th>Metric</th><th>Source tool</th><th>Status</th></tr></thead><tbody>
+  <div class="card scroll"><div class="ph"><h3>Where each number will come from</h3></div><table><thead><tr><th>Metric</th><th>Source tool</th><th>Status</th></tr></thead><tbody>
    <tr><td>Event revenue, deposits, invoices</td><td>Tripleseat or Perfect Venue (sales/BEO), Restaurant365 (accounting)</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Labor hours and cost per event</td><td>Nowsta (hours) → payroll</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Food cost and price changes</td><td>MarginEdge (invoice photos) or Restaurant365 AI</td><td><span class="st nc">Not connected</span></td></tr>
@@ -221,28 +222,28 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
 
  <div id="depts"></div>
  <section id="s-profit">
-  <h1>Projected profit &amp; suggested changes</h1>
+  <h2>Projected profit &amp; suggested changes</h2>
   <p class="lede">Project one event's profit from your own numbers, then try the suggested changes. Each suggestion comes from what the documents actually showed on the sample gala. Nothing changes an event until you approve it.</p>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Inputs</h2><span class="src sample" style="margin:0">Sample inputs — replace with yours</span></div><div id="pinputs" class="pin"></div>
+   <div class="card"><div class="ph"><h3>Inputs</h3><span class="src sample" style="margin:0">Sample inputs — replace with yours</span></div><div id="pinputs" class="pin"></div>
     <p class="note">Guest count, entrée and salad counts, crew size and event times are from the gala documents. Price, wages and unit costs aren't in any document, so they're sample values.</p></div>
-   <div class="card"><div class="ph"><h2>Projection</h2><span class="src need" style="margin:0">Estimate</span></div><div id="pout"></div></div>
+   <div class="card"><div class="ph"><h3>Projection</h3><span class="src need" style="margin:0">Estimate</span></div><div id="pout"></div></div>
   </div>
-  <div class="card"><div class="ph"><h2>Suggested changes</h2><span class="src real" style="margin:0">From the gala documents</span></div><div id="sugg"></div>
+  <div class="card"><div class="ph"><h3>Suggested changes</h3><span class="src real" style="margin:0">From the gala documents</span></div><div id="sugg"></div>
    <p class="note">Toggle a suggestion to see it in the projection. "Send for approval" adds it to Approvals; it doesn't change the event. Estimated savings never count toward the savings tracker until measured.</p></div>
  </section>
 
  <section id="s-aisales">
-  <h1>AI sales desk</h1>
+  <h2>AI sales desk</h2>
   <p class="lede">Every inquiry answered fast: read, qualified, scored, quoted from your own price list, and a reply drafted — then a person approves before anything goes out. The fastest responder usually wins the event.</p>
   <div class="kpis" id="aikpi"></div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Inquiry inbox</h2><span class="src sample" style="margin:0">Sample inquiries</span></div><div id="ailist"></div>
+   <div class="card"><div class="ph"><h3>Inquiry inbox</h3><span class="src sample" style="margin:0">Sample inquiries</span></div><div id="ailist"></div>
     <form id="aiform" style="display:grid;gap:8px"><textarea id="aitext" rows="3" placeholder="Paste a new inquiry (email, form or call notes) and Showcall will read it" style="font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:9px 11px"></textarea><button class="pri" type="submit">Read &amp; qualify</button></form></div>
    <div class="card" id="aidetail"></div>
   </div>
-  <div class="card"><div class="ph"><h2>Pipeline</h2><span class="src sample" style="margin:0">Sample values</span></div><div id="aipipe" class="pipe"></div><div id="aiforecast" class="muted"></div></div>
-  <div class="card scroll"><div class="ph"><h2>AI sales tools to connect</h2><span class="src real" style="margin:0">Researched Nov 22, 2026</span></div>
+  <div class="card"><div class="ph"><h3>Pipeline</h3><span class="src sample" style="margin:0">Sample values</span></div><div id="aipipe" class="pipe"></div><div id="aiforecast" class="muted"></div></div>
+  <div class="card scroll"><div class="ph"><h3>AI sales tools to connect</h3><span class="src real" style="margin:0">Researched Nov 22, 2026</span></div>
    <table><thead><tr><th>Tool</th><th>What it adds</th><th>Pricing found</th><th>Status</th></tr></thead><tbody>
    <tr><td>Tripleseat Intelligence</td><td>AI suite inside Tripleseat for leads, contracts and event workflows (launched May 2026)</td><td>Not published</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Event Temple AI Sales Coordinator</td><td>Reads inquiries from any channel and creates bookings for the sales team (Sept 2026)</td><td>Not published</td><td><span class="st nc">Not connected</span></td></tr>
@@ -256,11 +257,11 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
  </section>
 
  <section id="s-quotes">
-  <h1>Quotes</h1>
+  <h2>Quotes</h2>
   <p class="lede">Build a client quote in minutes from your own price book: menu, crew, bar, rentals, service charge and tax. See your margin before you send, offer three options side by side, and turn an accepted quote into a BEO. A person approves every quote; nothing is sent from here.</p>
   <div class="kpis" id="qkpi"></div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Quote builder</h2><span id="qno" class="src sample" style="margin:0">New quote</span></div>
+   <div class="card"><div class="ph"><h3>Quote builder</h3><span id="qno" class="src sample" style="margin:0">New quote</span></div>
     <div class="qstart"><select id="qfromlead" aria-label="Start from an inquiry"><option value="">Start from an inquiry…</option></select><button id="qnew" class="sm">New blank quote</button></div>
     <div class="qform">
      <label>Event name<input data-q="name" placeholder="e.g. Spring Gala"></label>
@@ -274,20 +275,20 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
      <label>Discount %<input data-q="disc" type="number" min="0" max="50" step="1"></label>
     </div>
     <div class="qadd" id="qaddons"></div>
-    <h3 style="margin:6px 0 0">Menu on the proposal <small class="muted">(item names for the client; the price comes from the menu tier)</small></h3>
+    <h4 style="margin:6px 0 0">Menu on the proposal <small class="muted">(item names for the client; the price comes from the menu tier)</small></h4>
     <div id="qmenu"></div>
     <div id="qmenumsg" role="status" aria-live="polite"></div>
-    <h3 style="margin:6px 0 0">Crew <small class="muted">(suggested from guest count; edit any number)</small></h3>
+    <h4 style="margin:6px 0 0">Crew <small class="muted">(suggested from guest count; edit any number)</small></h4>
     <div id="qcrew"></div>
     <label style="display:grid;gap:4px">Notes for the client<textarea data-q="notes" rows="2" style="font:400 15px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 11px"></textarea></label>
    </div>
    <div class="card" id="qout"></div>
   </div>
-  <div class="card" id="qpropset"><div class="ph"><h2>Proposal settings</h2><span class="src real" style="margin:0">Saved on this device</span></div><div id="qpsbody"></div></div>
-  <div class="card"><div class="ph"><h2>Good · better · best</h2><span class="src sample" style="margin:0">From your price book</span></div><p class="muted" style="margin:0">The same event at each menu tier. Clients often pick the middle one; showing all three lets them choose.</p><div id="qgbb" class="qgbb"></div></div>
-  <div class="card"><div class="ph"><h2>Saved quotes</h2><button id="qcsv" class="sm">Export CSV</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Event</th><th>Date</th><th class="r">Guests</th><th class="r">Total</th><th class="r">Margin</th><th>Status</th><th>Valid until</th><th><span class="sr">Open</span></th></tr></thead><tbody id="qlist"></tbody></table></div><div id="qmsg"></div></div>
-  <div class="card"><div class="ph"><h2>Price book</h2><span class="src sample" style="margin:0">Sample prices — set your own</span></div><p class="muted" style="margin:0">Every quote is priced from this table. Change a number and every open quote re-prices. Costs stay internal; clients never see them.</p><div id="qbook"></div><div class="chips"><button id="qbookreset" class="sm">Reset to sample prices</button></div></div>
-  <div class="card scroll"><div class="ph"><h2>Quoting tools to connect</h2><span class="src real" style="margin:0">Researched Nov 22, 2026</span></div>
+  <div class="card" id="qpropset"><div class="ph"><h3>Proposal settings</h3><span class="src real" style="margin:0">Saved on this device</span></div><div id="qpsbody"></div></div>
+  <div class="card"><div class="ph"><h3>Good · better · best</h3><span class="src sample" style="margin:0">From your price book</span></div><p class="muted" style="margin:0">The same event at each menu tier. Clients often pick the middle one; showing all three lets them choose.</p><div id="qgbb" class="qgbb"></div></div>
+  <div class="card"><div class="ph"><h3>Saved quotes</h3><button id="qcsv" class="sm">Export CSV</button></div><div class="scroll"><table><thead><tr><th>No.</th><th>Event</th><th>Date</th><th class="r">Guests</th><th class="r">Total</th><th class="r">Margin</th><th>Status</th><th>Valid until</th><th><span class="sr">Open</span></th></tr></thead><tbody id="qlist"></tbody></table></div><div id="qmsg"></div></div>
+  <div class="card"><div class="ph"><h3>Price book</h3><span class="src sample" style="margin:0">Sample prices — set your own</span></div><p class="muted" style="margin:0">Every quote is priced from this table. Change a number and every open quote re-prices. Costs stay internal; clients never see them.</p><div id="qbook"></div><div class="chips"><button id="qbookreset" class="sm">Reset to sample prices</button></div></div>
+  <div class="card scroll"><div class="ph"><h3>Quoting tools to connect</h3><span class="src real" style="margin:0">Researched Nov 22, 2026</span></div>
    <table><thead><tr><th>Tool</th><th>What it adds</th><th>Price (as listed)</th><th>Status</th></tr></thead><tbody>
    <tr><td>Total Party Planner</td><td>Catering proposals, costing, invoices and BEOs in one system</td><td>From $65/month (Software Advice)</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Better Cater</td><td>Proposals, invoices, menus and profit analysis for caterers</td><td>From $69/month (Software Advice)</td><td><span class="st nc">Not connected</span></td></tr>
@@ -299,24 +300,24 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
    <p class="note">Until one of these is connected, Showcall's own builder does the math, and approved quotes are copied or printed for you to send yourself. Deposits are never charged from here.</p></div>
  </section>
  <section id="s-legal">
-  <h1>Legal</h1>
+  <h2>Legal</h2>
   <p class="lede">Contracts, clauses, licenses, insurance and employment rules in one place, with every item that needs a lawyer routed to one review queue. Showcall organizes and flags; it doesn't give legal advice.</p>
   <div class="kpis" id="lgkpi"></div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Contract checker</h2><span class="src real" style="margin:0">Works now · checklist</span></div>
+   <div class="card"><div class="ph"><h3>Contract checker</h3><span class="src real" style="margin:0">Works now · checklist</span></div>
     <p class="muted" style="margin:0">Paste a client contract, venue agreement or vendor terms. Showcall checks for the clauses an event contract usually needs and flags what's missing for your attorney.</p>
     <textarea id="lgtext" rows="7" placeholder="Paste contract text here" style="font:400 14.5px var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:9px 11px"></textarea>
     <div class="chips"><button class="pri" id="lgcheck">Check clauses</button><button id="lgsample">Try a sample contract</button></div>
     <div id="lgout"></div></div>
-   <div class="card"><div class="ph"><h2>Attorney review queue</h2><span class="st req">Needs a lawyer</span></div><div id="lgqueue"></div>
+   <div class="card"><div class="ph"><h3>Attorney review queue</h3><span class="st req">Needs a lawyer</span></div><div id="lgqueue"></div>
     <form id="lgadd" class="row" style="gap:8px"><input id="lgnew" placeholder="Add a question for your attorney" style="flex:1"><button type="submit">Add</button></form></div>
   </div>
-  <div class="card scroll"><div class="ph"><h2>Contracts register</h2><span class="src sample" style="margin:0">Sample</span></div><table><thead><tr><th>Contract</th><th>Party</th><th>Type</th><th>Signed</th><th>Renews / ends</th><th>Watch</th></tr></thead><tbody id="lgcontracts"></tbody></table></div>
+  <div class="card scroll"><div class="ph"><h3>Contracts register</h3><span class="src sample" style="margin:0">Sample</span></div><table><thead><tr><th>Contract</th><th>Party</th><th>Type</th><th>Signed</th><th>Renews / ends</th><th>Watch</th></tr></thead><tbody id="lgcontracts"></tbody></table></div>
   <div class="grid2">
-   <div class="card"><div class="ph"><h2>Licenses, permits &amp; insurance</h2><span class="src sample" style="margin:0">Sample dates — enter yours</span></div><div id="lgcal"></div></div>
-   <div class="card"><div class="ph"><h2>Employment &amp; privacy</h2><span class="src real" style="margin:0">From how Showcall works</span></div><div id="lgemp"></div></div>
+   <div class="card"><div class="ph"><h3>Licenses, permits &amp; insurance</h3><span class="src sample" style="margin:0">Sample dates — enter yours</span></div><div id="lgcal"></div></div>
+   <div class="card"><div class="ph"><h3>Employment &amp; privacy</h3><span class="src real" style="margin:0">From how Showcall works</span></div><div id="lgemp"></div></div>
   </div>
-  <div class="card scroll"><div class="ph"><h2>Legal tools to connect</h2></div><table><thead><tr><th>Tool</th><th>What it adds</th><th>Pricing (report)</th><th>Status</th></tr></thead><tbody>
+  <div class="card scroll"><div class="ph"><h3>Legal tools to connect</h3></div><table><thead><tr><th>Tool</th><th>What it adds</th><th>Pricing (report)</th><th>Status</th></tr></thead><tbody>
    <tr><td>Ironclad (Jurist AI)</td><td>Contract lifecycle, AI first-pass redlines, obligation tracking</td><td>Not published (~$40K/yr median — UNVERIFIED)</td><td><span class="st nc">Watch</span></td></tr>
    <tr><td>Perfect Venue / Tripleseat e-sign</td><td>Client contracts signed inside the sales platform</td><td>Included in those plans</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Checkr</td><td>Background screening with consent records</td><td>Published: $29.99–$94.99 per report</td><td><span class="st nc">Not connected</span></td></tr>
@@ -325,15 +326,15 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
  </section>
 
  <section id="s-payroll">
-  <h1>Payroll</h1>
+  <h2>Payroll</h2>
   <p class="lede">Timesheets built from the schedule and clock-ins, checked here, then exported to your payroll provider. Showcall never pays anyone or moves money: wages, taxes and withholding run in your payroll system.</p>
   <div class="kpis" id="paykpi"></div>
-  <div class="card"><div class="ph"><h2>Pay period Nov 16 – Nov 29, 2026</h2><span class="src sample" style="margin:0">Sample rates · shifts from the app</span></div>
+  <div class="card"><div class="ph"><h3>Pay period Nov 16 – Nov 29, 2026</h3><span class="src sample" style="margin:0">Sample rates · shifts from the app</span></div>
    <div class="scroll"><table><thead><tr><th>Crew member</th><th>Role</th><th class="r">Shifts</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Gross (est.)</th><th>Flags</th><th>Status</th></tr></thead><tbody id="payrows"></tbody></table></div>
    <div class="chips"><button class="pri" id="payapprove">Approve all timesheets</button><button id="payexport">Export payroll CSV</button><button id="payfix">Reset approvals</button></div>
    <div id="paymsg"></div>
    <p class="note">Hours use clock-in/out where a crew member clocked in through Showcall, otherwise scheduled hours. Rates are sample values — set real ones per role. Overtime and employee classification (including any special rules for your workers) should be confirmed with your accountant or an employment attorney before you pay.</p></div>
-  <div class="card scroll"><div class="ph"><h2>Where payroll connects</h2></div><table><thead><tr><th>System</th><th>What moves</th><th>Status</th></tr></thead><tbody>
+  <div class="card scroll"><div class="ph"><h3>Where payroll connects</h3></div><table><thead><tr><th>System</th><th>What moves</th><th>Status</th></tr></thead><tbody>
    <tr><td>Nowsta</td><td>Schedule ↔ shifts; hours → payroll (Nowsta already flows hours to payroll)</td><td><span class="st nc">Not connected</span></td></tr>
    <tr><td>Your payroll provider</td><td>Approved hours by person and rate (CSV today; direct connection later)</td><td><span class="st on">CSV export built in</span></td></tr>
    <tr><td>Restaurant365 / accounting</td><td>Labor cost per event into the P&amp;L</td><td><span class="st nc">Not connected</span></td></tr>
@@ -343,14 +344,14 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
 
  <!-- INTEGRATIONS -->
  <section id="s-integrations">
-  <h1>Integrations</h1><p class="lede">All 46 tools from the November 21, 2026 research report, mapped to what they'd feed into Showcall. Prices are exactly as the report labels them. Requesting a setup adds an item to Approvals — Showcall never signs up, buys or starts a trial on its own.</p>
-  <div class="card"><div class="ph"><h2>Built in and working now</h2><span class="st on">No account needed</span></div>
-   <div class="row"><div><h3>Phone &amp; watch alerts</h3><small>Cues buzz phones as notifications; Wear OS mirrors them, AsteroidOS via AsteroidOS Sync or Gadgetbridge. Crew app › Watch tab.</small></div><span class="st on">Built in</span></div>
-   <div class="row"><div><h3>Live push (ntfy)</h3><small>Real push to phones and watches with the app closed: cues, running-late changes and huddle updates. Free ntfy app, no account; codes and phone numbers are stripped first. Manager view.</small></div><span class="st on">Built in</span></div>
-   <div class="row"><div><h3>Calendar (.ics)</h3><small>Run of show to Google Calendar or any calendar app, with a 5-minute alarm before the pause.</small></div><span class="st on">Built in</span></div>
-   <div class="row"><div><h3>Staffing CSV import</h3><small>Roster export from Nowsta or any scheduler. Manager view.</small></div><span class="st on">Built in</span></div>
-   <div class="row"><div><h3>Share &amp; export</h3><small>Share the run of show from the phone; export the event as JSON with codes withheld.</small></div><span class="st on">Built in</span></div>
-   <div class="row"><div><h3>Offline install</h3><small>Installable app that keeps working without venue signal.</small></div><span class="st on">Built in</span></div>
+  <h2>Integrations</h2><p class="lede">All 46 tools from the November 21, 2026 research report, mapped to what they'd feed into Showcall. Prices are exactly as the report labels them. Requesting a setup adds an item to Approvals — Showcall never signs up, buys or starts a trial on its own.</p>
+  <div class="card"><div class="ph"><h3>Built in and working now</h3><span class="st on">No account needed</span></div>
+   <div class="row"><div><h4>Phone &amp; watch alerts</h4><small>Cues buzz phones as notifications; Wear OS mirrors them, AsteroidOS via AsteroidOS Sync or Gadgetbridge. Crew app › Watch tab.</small></div><span class="st on">Built in</span></div>
+   <div class="row"><div><h4>Live push (ntfy)</h4><small>Real push to phones and watches with the app closed: cues, running-late changes and huddle updates. Free ntfy app, no account; codes and phone numbers are stripped first. Manager view.</small></div><span class="st on">Built in</span></div>
+   <div class="row"><div><h4>Calendar (.ics)</h4><small>Run of show to Google Calendar or any calendar app, with a 5-minute alarm before the pause.</small></div><span class="st on">Built in</span></div>
+   <div class="row"><div><h4>Staffing CSV import</h4><small>Roster export from Nowsta or any scheduler. Manager view.</small></div><span class="st on">Built in</span></div>
+   <div class="row"><div><h4>Share &amp; export</h4><small>Share the run of show from the phone; export the event as JSON with codes withheld.</small></div><span class="st on">Built in</span></div>
+   <div class="row"><div><h4>Offline install</h4><small>Installable app that keeps working without venue signal.</small></div><span class="st on">Built in</span></div>
    <p class="note">Every tool below needs that company's own account and API access, which a person sets up — Showcall never signs up or pays. "Request setup" puts it in Approvals.</p></div>
   <div class="card" style="gap:8px"><div class="chips" id="fnchips"></div>
    <div class="chips"><button data-st="all" aria-pressed="true">All</button><button data-st="pilot" aria-pressed="false">Pilot candidates</button><button data-st="pub" aria-pressed="false">Published pricing</button><button data-st="req" aria-pressed="false">Requested</button></div>
@@ -360,27 +361,27 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
 
  <!-- PILOTS -->
  <section id="s-pilots">
-  <h1>Pilots</h1><p class="lede">The report's five first pilots, in priority order. Each is small, measurable and reversible. Every one starts with a baseline.</p>
+  <h2>Pilots</h2><p class="lede">The report's five first pilots, in priority order. Each is small, measurable and reversible. Every one starts with a baseline.</p>
   <div class="card scroll"><table><thead><tr><th>#</th><th>Pilot</th><th>Scope</th><th>Success metric</th><th>Pricing (report)</th><th>Status</th></tr></thead><tbody id="pilots"></tbody></table></div>
   <p class="note">Deliberately not pilots: Legion, Medallia, Ironclad, Fairmarkit and Metropolis are enterprise negotiations or partner decisions; Evolv is a venue-side capital decision.</p>
  </section>
 
  <!-- AI SCOUT -->
  <section id="s-ai">
-  <h1>AI tool scout</h1><p class="lede">Once connected, a daily scan looks for new event-industry AI tools and for changes to the 46 already tracked. It's read-only: it never posts, signs up or buys. Finds wait here for you.</p>
+  <h2>AI tool scout</h2><p class="lede">Once connected, a daily scan looks for new event-industry AI tools and for changes to the 46 already tracked. It's read-only: it never posts, signs up or buys. Finds wait here for you.</p>
   <div class="grid2">
-   <div class="card"><h2>Daily cycle · 6:00 AM</h2>
+   <div class="card"><h3>Daily cycle · 6:00 AM</h3>
     <div class="row"><span>Web search per business function</span><span class="st nc">Not running</span></div>
     <div class="row"><span>Social listening (LinkedIn, Reddit, YouTube, Product Hunt, vendor blogs)</span><span class="st nc">Not running</span></div>
     <div class="row"><span>Price and feature change checks on tracked tools</span><span class="st nc">Not running</span></div>
     <div class="row"><span>Duplicate check against the catalog</span><span class="st nc">Not running</span></div>
     <p class="note">Social posts are leads, not evidence — anything found only on social media stays UNVERIFIED until a vendor page or independent source confirms it.</p></div>
-   <div class="card"><h2>Review queue</h2>
+   <div class="card"><h3>Review queue</h3>
     <div class="lock" style="border-color:var(--line);background:var(--soft);color:var(--dim)"><b>0</b><span>No finds yet. The scan starts when the scout is connected.</span></div>
-    <h3 style="margin-top:6px">Gaps the scout keeps hunting</h3>
+    <h4 style="margin-top:6px">Gaps the scout keeps hunting</h4>
     <div class="chips" id="gaps"></div></div>
   </div>
-  <div class="card"><h2>How a find is scored (0–25)</h2><table><thead><tr><th>Dimension</th><th>0</th><th>3</th><th>5</th></tr></thead><tbody>
+  <div class="card"><h3>How a find is scored (0–25)</h3><table><thead><tr><th>Dimension</th><th>0</th><th>3</th><th>5</th></tr></thead><tbody>
    <tr><td>Fit</td><td>No clear function</td><td>Adjacent function</td><td>Fills a function or named gap</td></tr>
    <tr><td>Evidence</td><td>Marketing copy only</td><td>Vendor case studies, named customers</td><td>Independent or trade-press corroboration</td></tr>
    <tr><td>Pricing transparency</td><td>Quote only</td><td>Third-party figures</td><td>Vendor publishes pricing</td></tr>
@@ -391,23 +392,23 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
 
  <!-- APPROVALS -->
  <section id="s-approvals">
-  <h1>Approvals</h1><p class="lede">One queue for everything that needs an owner's or manager's yes. Nothing leaves Showcall — no email, text, post, purchase or sign-up — without an approval here.</p>
+  <h2>Approvals</h2><p class="lede">One queue for everything that needs an owner's or manager's yes. Nothing leaves Showcall — no email, text, post, purchase or sign-up — without an approval here.</p>
   <div class="card" id="approvals"></div>
  </section>
 
  <!-- GOVERNANCE -->
  <section id="s-governance">
-  <h1>Governance</h1><p class="lede">Who can see what, what's kept, and what's logged.</p>
-  <div class="card scroll"><h2>Access by role</h2><table class="matrix"><thead><tr><th>Information</th><th>Crew</th><th>Manager</th><th>Owner</th></tr></thead><tbody id="matrix"></tbody></table></div>
+  <h2>Governance</h2><p class="lede">Who can see what, what's kept, and what's logged.</p>
+  <div class="card scroll"><h3>Access by role</h3><table class="matrix"><thead><tr><th>Information</th><th>Crew</th><th>Manager</th><th>Owner</th></tr></thead><tbody id="matrix"></tbody></table></div>
   <div class="grid2">
-   <div class="card"><h2>Data kept</h2>
+   <div class="card"><h3>Data kept</h3>
     <div class="row"><span>Event records, flags, decisions</span><b>Kept</b></div>
     <div class="row"><span>Audit log</span><b>Kept</b></div>
     <div class="row"><span>Crew venue-zone locations</span><b>Wiped at event close</b></div>
     <div class="row"><span>Codes &amp; phone numbers</span><b>Encrypted vault, never exported</b></div>
     <div class="row"><span>Guest identities</span><b>Not stored (table/seat only)</b></div>
     <p class="note">Location consent wording and retention should be reviewed by an employment attorney before real use.</p></div>
-   <div class="card"><h2>Hard rules</h2>
+   <div class="card"><h3>Hard rules</h3>
     <div class="row"><span>Allergen text verbatim, no edits</span><span class="st on">Enforced</span></div>
     <div class="row"><span>No auto-send, auto-accept or auto-buy</span><span class="st on">Enforced</span></div>
     <div class="row"><span>No invented facts — UNKNOWN instead</span><span class="st on">Enforced</span></div>
@@ -499,7 +500,7 @@ function renderTools(){
  $('#fnchips').innerHTML=FN.map((f,i)=>`<button data-fn="${i}" aria-pressed="${fn===i}">${i?f:'All functions'}</button>`).join('');
  const list=TOOLS.filter(t=>(!fn||t[1].includes(fn))&&(stf==='all'||(stf==='pilot'&&PILOT[t[0]])||(stf==='pub'&&t[4])||(stf==='req'&&S.req.includes(t[0])))&&(!q||(t[0]+' '+t[5]).toLowerCase().includes(q)));
  $('#tools').innerHTML=list.map(t=>{const p=PILOT[t[0]],r=S.req.includes(t[0]);return `<div class="tool ${p?'pilot':''}">
-  <div class="ph"><h3>${esc(t[0])}</h3>${p?`<span class="st pil">Pilot #${p}</span>`:r?'<span class="st req">Requested</span>':'<span class="st nc">Not connected</span>'}</div>
+  <div class="ph"><h4>${esc(t[0])}</h4>${p?`<span class="st pil">Pilot #${p}</span>`:r?'<span class="st req">Requested</span>':'<span class="st nc">Not connected</span>'}</div>
   <div class="fn">${t[1].map(i=>FN[i]).join(' · ')} · ${esc(t[2])}</div>
   <p>${esc(t[5])}</p>
   <div class="price"><span class="src ${t[4]?'real':'need'}" style="margin:0 6px 0 0">${t[4]?'Published':'Not published'}</span>${esc(t[3])}</div>
@@ -533,10 +534,10 @@ function renderApprovals(){
   {id:'idea',k:'Crew idea',t:'"Laminated meal-marker card clipped to every tray stand"',d:'Submitted from the floor, 2 seconds.',a:'Approve idea'},
   ...S.req.filter(r=>r.startsWith('sug:')).map(r=>({id:'sug-'+r.slice(4),k:'Suggested event change',t:(typeof SUG!=='undefined'?(SUG.find(g=>g.id===r.slice(4))||{}).t:r),d:'Applies to the next event only after you approve it and the manager confirms with the kitchen or client.',a:'Approve change'})),
   ...S.req.filter(r=>!r.startsWith('sug:')).map(r=>({id:'req-'+r,k:'Integration request',t:`Set up ${r}`,d:'A person signs up and connects it. Showcall never creates vendor accounts or pays.',a:'Approve request'}))];
- $('#approvals').innerHTML=base.map(x=>{const dec=S.dec[x.id];return `<div class="row" style="align-items:flex-start"><div><span class="muted">${esc(x.k)}</span><h3>${esc(x.t)}</h3><small>${esc(x.d)}</small></div>
+ $('#approvals').innerHTML=base.map(x=>{const dec=S.dec[x.id];return `<div class="row" style="align-items:flex-start"><div><span class="muted">${esc(x.k)}</span><h4>${esc(x.t)}</h4><small>${esc(x.d)}</small></div>
   <div class="chips" style="flex:none">${dec?`<span class="st ${dec==='yes'?'on':'nc'}">${dec==='yes'?'Approved':'Rejected'}</span>`:`<button class="pri" data-dec="${x.id}|yes">${esc(x.a)}</button><button data-dec="${x.id}|no">Reject</button>`}</div></div>`}).join('');
  const open=base.filter(x=>!S.dec[x.id]);
- $('#needs').innerHTML=open.slice(0,4).map(x=>`<div class="row"><div><span class="muted">${esc(x.k)}</span><h3>${esc(x.t)}</h3></div><a href="#approvals">Review</a></div>`).join('')||'<p class="muted">Nothing waiting.</p>';
+ $('#needs').innerHTML=open.slice(0,4).map(x=>`<div class="row"><div><span class="muted">${esc(x.k)}</span><h4>${esc(x.t)}</h4></div><a href="#approvals">Review</a></div>`).join('')||'<p class="muted">Nothing waiting.</p>';
  $('#mtr').textContent=`${1+S.req.filter(r=>S.dec['req-'+r]==='yes').length} of 50`;
  $('#mtrbar').style.width=Math.max(2,(1+S.req.filter(r=>S.dec['req-'+r]==='yes').length)/50*100)+'%';
 }
@@ -582,10 +583,10 @@ const DEPTS=[
   flow:[['Accounts & roles','Crew, manager, owner; magic-link sign-in with multi-factor for managers and owners','need'],['Private vault','Door, parking and ice codes and phone numbers encrypted; every reveal logged','real'],['Data retention','Zone locations wiped at event close; guest identities never stored','real'],['Devices','Lost-phone sign-out; codes never shown on watches','need'],['Event security','Incident reports via SafetyCulture; venue screening (e.g. Evolv) is the venue\'s decision','need'],['Vendor review','Each integration reviewed for data access before it\'s connected','need']],
   tools:['SafetyCulture','Evolv Technology','Ironclad (Jurist AI)'],
   note:'A cybersecurity review and an employment-law review of location sharing come before real crew use.'}];
-$('#depts').outerHTML=DEPTS.map(d=>`<section id="s-${d.id}"><h1>${d.t}</h1><p class="lede">${d.l}</p>
+$('#depts').outerHTML=DEPTS.map(d=>`<section id="s-${d.id}"><h2>${d.t}</h2><p class="lede">${d.l}</p>
  <div class="kpis">${d.k.map(k=>`<div class="kpi"><div class="n">${k[0]}</div><small>${k[1]}</small><span class="src ${k[2]}">${k[2]==='real'?'From documents':k[2]==='sample'?'Sample':'Needs integration'}</span></div>`).join('')}</div>
- <div class="card"><h2>How it runs</h2>${d.flow.map(f=>`<div class="row" style="align-items:flex-start"><div><h3>${f[0]}</h3><small>${f[1]}</small></div><span class="src ${f[2]}" style="margin:0">${f[2]==='real'?'Working':'Needs integration'}</span></div>`).join('')}</div>
- <div class="card"><div class="ph"><h2>Tools for this department</h2><a href="#integrations">All integrations →</a></div><div class="chips">${d.tools.map(t=>`<button data-req="${t}" ${S.req.includes(t)?'disabled':''}>${S.req.includes(t)?t+' · requested':'Request '+t}</button>`).join('')}</div><p class="note">${d.note}</p></div></section>`).join('');
+ <div class="card"><h3>How it runs</h3>${d.flow.map(f=>`<div class="row" style="align-items:flex-start"><div><h4>${f[0]}</h4><small>${f[1]}</small></div><span class="src ${f[2]}" style="margin:0">${f[2]==='real'?'Working':'Needs integration'}</span></div>`).join('')}</div>
+ <div class="card"><div class="ph"><h3>Tools for this department</h3><a href="#integrations">All integrations →</a></div><div class="chips">${d.tools.map(t=>`<button data-req="${t}" ${S.req.includes(t)?'disabled':''}>${S.req.includes(t)?t+' · requested':'Request '+t}</button>`).join('')}</div><p class="note">${d.note}</p></div></section>`).join('');
 
 /* ---- projected profit ---- */
 const IN=[['guests','Guests',510,'real'],['price','Price per guest ($)',95,'sample'],['crew','Crew on shift',37,'real'],['hours','Average hours per person',6.5,'sample'],['wage','Loaded hourly labor cost ($)',24,'sample'],
@@ -610,7 +611,7 @@ function renderProfit(){
   <div class="row"><span>Margin</span><span><b>${base.margin.toFixed(1)}%</b>${on?` → <b style="color:var(--go)">${adj.margin.toFixed(1)}%</b>`:''}</span></div>
   ${on?`<p class="note">Selected changes: ${money(adj.profit-base.profit)} estimated difference. Estimates only — they don't count as savings until measured.</p>`:''}`;
  $('#sugg').innerHTML=SUG.map(g=>{const one=proj({...S.pin,...g.calc(S.pin)}).profit-base.profit,sent=S.dec['sug-'+g.id]||S.req.includes('sug:'+g.id);
-  return `<div class="row" style="align-items:flex-start"><div><h3>${g.t}</h3><small>${g.why}</small><br><small style="color:var(--warn)">${g.risk}</small></div>
+  return `<div class="row" style="align-items:flex-start"><div><h4>${g.t}</h4><small>${g.why}</small><br><small style="color:var(--warn)">${g.risk}</small></div>
   <div style="text-align:right;flex:none;display:grid;gap:6px;justify-items:end"><b style="color:${one>=0?'var(--go)':'var(--stop)'}">${one>=0?'+':''}${money(one)}</b>
   <button data-sug="${g.id}" aria-pressed="${!!S.sug[g.id]}" class="${S.sug[g.id]?'pri':''}">${S.sug[g.id]?'In projection':'Try it'}</button>
   <button data-sugsend="${g.id}" ${sent?'disabled':''}>${sent?'Sent for approval':'Send for approval'}</button></div></div>`}).join('');
@@ -678,15 +679,15 @@ function renderAI(){
  const L=S.leads.map(l=>{const q=qualify(l.text),sc=score(q,l);return {...l,q,sc}});
  const newC=L.filter(l=>l.stage==='New').length,fast=L.filter(l=>l.ago<=15).length,pipe=L.filter(l=>!['Won','Lost'].includes(l.stage)).reduce((a,l)=>a+(l.sc.qt?l.sc.qt.total:0),0);
  $('#aikpi').innerHTML=[[newC,'new inquiries waiting','sample'],[fast+'/'+L.length,'answered or seen within 15 min','sample'],[money2(pipe),'open pipeline (estimated quotes)','sample'],[Object.keys(S.aisent||{}).length,'replies approved','real']].map(k=>`<div class="kpi"><div class="n">${k[0]}</div><small>${k[1]}</small><span class="src ${k[2]}">${k[2]==='real'?'Live':'Sample'}</span></div>`).join('');
- $('#ailist').innerHTML=L.sort((a,b)=>b.sc.total-a.sc.total).map(l=>`<div class="row lead ${l.id===S.sel?'on':''}" data-lead="${l.id}" role="button" tabindex="0" style="cursor:pointer"><div><h3>${esc((l.q.type||'Inquiry').replace(/^\w/,c=>c.toUpperCase()))} · ${l.q.guests||'?'} guests</h3><small>${esc(l.src)} · ${l.ago<60?l.ago+' min':Math.round(l.ago/60)+' h'} ago · ${l.stage}</small></div><span class="score ${l.sc.total>=70?'hi':l.sc.total>=45?'mid':'lo'}">${l.sc.total}</span></div>`).join('');
+ $('#ailist').innerHTML=L.sort((a,b)=>b.sc.total-a.sc.total).map(l=>`<div class="row lead ${l.id===S.sel?'on':''}" data-lead="${l.id}" role="button" tabindex="0" style="cursor:pointer"><div><h4>${esc((l.q.type||'Inquiry').replace(/^\w/,c=>c.toUpperCase()))} · ${l.q.guests||'?'} guests</h4><small>${esc(l.src)} · ${l.ago<60?l.ago+' min':Math.round(l.ago/60)+' h'} ago · ${l.stage}</small></div><span class="score ${l.sc.total>=70?'hi':l.sc.total>=45?'mid':'lo'}">${l.sc.total}</span></div>`).join('');
  const l=L.find(x=>x.id===S.sel)||L[0],q=l.q,sc=l.sc,qt=sc.qt,sent=(S.aisent||{})[l.id];
  const f=(k,v)=>`<div class="row"><span>${k}</span><b>${v==null||v===''||(Array.isArray(v)&&!v.length)?'<span class="muted">not stated — ask</span>':esc(Array.isArray(v)?v.join(', '):v)}</b></div>`;
- $('#aidetail').innerHTML=`<div class="ph"><h2>Lead #${l.id} · score ${sc.total}</h2><span class="src sample" style="margin:0">${esc(l.src)}</span></div>
+ $('#aidetail').innerHTML=`<div class="ph"><h3>Lead #${l.id} · score ${sc.total}</h3><span class="src sample" style="margin:0">${esc(l.src)}</span></div>
   <blockquote style="margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--soft);border-radius:8px;font-size:14.5px">${esc(l.text)}</blockquote>
   <div>${f('Event type',q.type)}${f('Date',q.date)}${f('Guests',q.guests)}${f('Service style',q.style)}${f('Budget',q.budget&&money2(q.budget))}${f('Dietary needs',q.diet)}</div>
   <div class="hrow"><span>Fit</span><div class="t"><i style="width:${sc.fit}%;background:var(--go)"></i></div><b>${sc.fit}</b></div><div class="hrow"><span>Budget vs quote</span><div class="t"><i style="width:${sc.bud}%;background:var(--go)"></i></div><b>${sc.bud}</b></div><div class="hrow"><span>Details complete</span><div class="t"><i style="width:${sc.comp}%;background:var(--go)"></i></div><b>${sc.comp}</b></div><div class="hrow"><span>Freshness</span><div class="t"><i style="width:${sc.urg}%;background:var(--go)"></i></div><b>${sc.urg}</b></div>
-  ${qt?`<div class="card" style="background:var(--soft)"><h3>Quick quote from your price book</h3><div class="row"><span>Menu · ${q.guests} × ${money2(S.qbook.menu[q.style].premium)} (${q.style}, premium tier)</span><b>${money2(qt.food)}</b></div><div class="row"><span>Crew · ${qt.crew} people × ${qt.hrs} h</span><b>${money2(qt.labor)}</b></div><div class="row"><span>Rentals</span><b>${money2(qt.rent)}</b></div><div class="row"><span>Service charge &amp; tax</span><b>${money2(qt.fee)}</b></div><div class="row"><span><b>Estimate</b></span><b style="font:600 22px var(--fd)">${money2(qt.total)}</b></div>${q.budget?`<small class="${q.budget>=qt.total?'':'muted'}" style="color:${q.budget>=qt.total*0.95?'var(--go)':'var(--warn)'}">Their budget ${money2(q.budget)} is ${Math.round(q.budget/qt.total*100)}% of the estimate${q.budget<qt.total*0.95?' — suggest a buffet or stations option':''}.</small>`:''}</div>`:'<p class="note">Not enough details for a quote yet — the draft asks for them.</p>'}
-  <h3>Drafted reply</h3><textarea id="aidraft" rows="10" style="font:400 14.5px/1.5 var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 12px">${esc(S.aiedit&&S.aiedit[l.id]||draft(q,qt))}</textarea>
+  ${qt?`<div class="card" style="background:var(--soft)"><h4>Quick quote from your price book</h4><div class="row"><span>Menu · ${q.guests} × ${money2(S.qbook.menu[q.style].premium)} (${q.style}, premium tier)</span><b>${money2(qt.food)}</b></div><div class="row"><span>Crew · ${qt.crew} people × ${qt.hrs} h</span><b>${money2(qt.labor)}</b></div><div class="row"><span>Rentals</span><b>${money2(qt.rent)}</b></div><div class="row"><span>Service charge &amp; tax</span><b>${money2(qt.fee)}</b></div><div class="row"><span><b>Estimate</b></span><b style="font:600 22px var(--fd)">${money2(qt.total)}</b></div>${q.budget?`<small class="${q.budget>=qt.total?'':'muted'}" style="color:${q.budget>=qt.total*0.95?'var(--go)':'var(--warn)'}">Their budget ${money2(q.budget)} is ${Math.round(q.budget/qt.total*100)}% of the estimate${q.budget<qt.total*0.95?' — suggest a buffet or stations option':''}.</small>`:''}</div>`:'<p class="note">Not enough details for a quote yet — the draft asks for them.</p>'}
+  <h4>Drafted reply</h4><textarea id="aidraft" rows="10" style="font:400 14.5px/1.5 var(--fb);color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px 12px">${esc(S.aiedit&&S.aiedit[l.id]||draft(q,qt))}</textarea>
   <div class="chips">${sent?'<span class="st on">Approved · copied</span>':`<button class="pri" data-aiok="${l.id}">Approve &amp; copy reply</button>`}<button data-aistage="${l.id}">Move to next stage</button><button data-ailost="${l.id}">Mark lost</button><button data-toquote="${l.id}">Build full quote →</button></div>
   <p class="note">Follow-ups queued if no answer: day 1, day 3 and day 7, each drafted for approval. Sending from your email or texting needs those accounts connected; until then, approved replies are copied for you to paste.</p>`;
  const ST=['New','Qualified','Proposal','Contract','Won'];
@@ -711,7 +712,7 @@ function renderLegal(){
  const today='2026-11-22',days=d=>Math.round((new Date(d)-new Date(today))/864e5);
  $('#lgcal').innerHTML=due.sort((a,b)=>a[1].localeCompare(b[1])).map(x=>{const n=days(x[1]);return `<div class="row"><span>${x[0]}</span><span><b>${x[1]}</b> <span class="st ${n<=30?'req':'nc'}">${n<=30?n+' days':'in '+n+' days'}</span></span></div>`}).join('');
  $('#lgcontracts').innerHTML=[['Client event agreement — Sample Gala','Sample Client','Client','2026-10-02','After event','Final count deadline'],['Venue partner agreement','Downtown Venue','Venue','2026-01-15','2027-01-15','Renewal in 54 days'],['Glassware rentals','Glassware vendor','Vendor','2026-03-01','Rolling','Damage charges'],['Staffing platform terms','Nowsta','Software','—','—','Data processing terms'],['Showcall customer terms','Your customers','Software (you sell)','Draft','—','Needs attorney review']].map(r=>`<tr>${r.map((c,i)=>`<td>${i===5?`<span class="st ${/review|Renewal/.test(c)?'req':'nc'}">${c}</span>`:c}</td>`).join('')}</tr>`).join('');
- $('#lgemp').innerHTML=[['Location sharing','Opt-in, venue zones only, only while clocked in, wiped at event close','on'],['Codes & phone numbers','Encrypted vault, never exported','on'],['Guest data','Table/seat-level dietary needs only; no guest identities','on'],['Payroll','Showcall never pays; hours exported to your payroll provider','on'],['Overtime & classification','Confirm with attorney before paying','req'],['Crew text messages','Need written opt-in and STOP before turning on','req'],['Background checks','Through Checkr with candidate consent','nc']].map(x=>`<div class="row"><div><h3>${x[0]}</h3><small>${x[1]}</small></div><span class="st ${x[2]}">${x[2]==='on'?'In place':x[2]==='req'?'Review':'Planned'}</span></div>`).join('');
+ $('#lgemp').innerHTML=[['Location sharing','Opt-in, venue zones only, only while clocked in, wiped at event close','on'],['Codes & phone numbers','Encrypted vault, never exported','on'],['Guest data','Table/seat-level dietary needs only; no guest identities','on'],['Payroll','Showcall never pays; hours exported to your payroll provider','on'],['Overtime & classification','Confirm with attorney before paying','req'],['Crew text messages','Need written opt-in and STOP before turning on','req'],['Background checks','Through Checkr with candidate consent','nc']].map(x=>`<div class="row"><div><h4>${x[0]}</h4><small>${x[1]}</small></div><span class="st ${x[2]}">${x[2]==='on'?'In place':x[2]==='req'?'Review':'Planned'}</span></div>`).join('');
  $('#lgqueue').innerHTML=S.lq.map((q,i)=>`<div class="row"><span style="${q.st==='done'?'text-decoration:line-through;color:var(--dim)':''}">${esc(q.t)}</span>${q.st==='done'?'<span class="st on">Answered</span>':`<button data-lqdone="${i}">Mark answered</button>`}</div>`).join('');
  const open=S.lq.filter(q=>q.st!=='done').length,soon=due.filter(x=>days(x[1])<=30).length;
  $('#lgkpi').innerHTML=[[open,'questions for your attorney','real'],[soon,'renewals in the next 30 days','sample'],['5','contracts tracked','sample'],['0','contracts signed without review','real']].map(k=>`<div class="kpi"><div class="n">${k[0]}</div><small>${k[1]}</small><span class="src ${k[2]}">${k[2]==='real'?'Live':'Sample'}</span></div>`).join('');
@@ -786,15 +787,15 @@ function qProposalHTML(q,c){const B=S.qbook,P=S.qprop||{},co=P.company||'Your Ca
  const menu=M.length?QCOURSES.filter(k=>M.some(m=>m.c===k)).map(k=>`<div class="course">${esc(k)}</div><ul>${M.filter(m=>m.c===k).map(m=>`<li>${esc(m.n)}${m.t&&m.t.length?` <small>(${m.t.map(esc).join(', ')})</small>`:''}${P.shownotes&&m.note?`<small class="qn">${esc(m.note)}</small>`:''}</li>`).join('')}</ul>`).join('')+(M.some(m=>m.t&&m.t.length)?`<p class="legend">${QTAGS}</p>`:''):`<p>${esc(c.lines[0].t)}. Menu selections to be confirmed.</p>`;
  const sig=(who,lines)=>`<div class="qsig"><b>${who}</b>${lines.map(l=>`<div class="sl"><span></span><small>${l}</small></div>`).join('')}</div>`;
  return `<article class="qprop" id="qpropdoc" aria-label="Proposal">
- <div class="qph"><div>${qLogoOK(P.logo)?`<img class="qlogo" src="${P.logo}" alt="${esc(co)} logo">`:''}<div class="qco">${esc(co)}</div>${P.contact?`<div class="qcontact">${esc(P.contact)}</div>`:''}<h2>${esc(q.name||'Event proposal')}</h2></div><div style="text-align:right"><b>Proposal ${esc(qDocNo(q))}</b><br><small>Prepared ${fd(Date.now())}<br>Valid until ${until}</small></div></div>
- <div class="qps"><h3>Event</h3><dl>${q.client?`<dt>Client</dt><dd>${esc(q.client)}</dd>`:''}<dt>Date</dt><dd>${q.date?new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'To be confirmed'}</dd><dt>Guests</dt><dd>${esc(q.guests)}</dd><dt>Service</dt><dd>${esc(style)}, ${esc(q.hours)} hours</dd></dl></div>
- <div class="qps"><h3>Menu</h3>${menu}</div>
- <div class="qps"><h3>Pricing</h3><table><tbody>${c.lines.map(l=>`<tr><td>${esc(l.t)}<br><small>${esc(l.d)}</small></td><td class="r">${QM(l.a)}</td></tr>`).join('')}
+ <div class="qph"><div>${qLogoOK(P.logo)?`<img class="qlogo" src="${P.logo}" alt="${esc(co)} logo">`:''}<div class="qco">${esc(co)}</div>${P.contact?`<div class="qcontact">${esc(P.contact)}</div>`:''}<h3>${esc(q.name||'Event proposal')}</h3></div><div style="text-align:right"><b>Proposal ${esc(qDocNo(q))}</b><br><small>Prepared ${fd(Date.now())}<br>Valid until ${until}</small></div></div>
+ <div class="qps"><h4>Event</h4><dl>${q.client?`<dt>Client</dt><dd>${esc(q.client)}</dd>`:''}<dt>Date</dt><dd>${q.date?new Date(q.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'To be confirmed'}</dd><dt>Guests</dt><dd>${esc(q.guests)}</dd><dt>Service</dt><dd>${esc(style)}, ${esc(q.hours)} hours</dd></dl></div>
+ <div class="qps"><h4>Menu</h4>${menu}</div>
+ <div class="qps"><h4>Pricing</h4><table><tbody>${c.lines.map(l=>`<tr><td>${esc(l.t)}<br><small>${esc(l.d)}</small></td><td class="r">${QM(l.a)}</td></tr>`).join('')}
  ${c.disc?`<tr><td>Discount (${q.disc}%)</td><td class="r">−${QM(c.disc)}</td></tr>`:''}<tr><td>Service charge (${B.service}% of food, bar &amp; add-ons)</td><td class="r">${QM(c.svc)}</td></tr><tr><td>Sales tax (${B.tax}%)</td><td class="r">${QM(c.tax)}</td></tr>
  <tr class="tot"><td>Total <small>(about ${QM(c.per)} per guest)</small></td><td class="r">${QM(c.total)}</td></tr></tbody></table></div>
- ${q.notes?`<div class="qps"><h3>Notes</h3><p style="margin:0;white-space:pre-wrap">${esc(q.notes)}</p></div>`:''}
- <div class="qps"><h3>Terms</h3><ul><li>A deposit of ${B.deposit}% (${QM(c.deposit)}) reserves the date. The balance is due before the event as agreed in your contract.</li><li>Final pricing is confirmed with your guaranteed guest count.</li><li>This proposal is valid until ${until}.</li><li>Please tell us about every allergy and dietary need in writing; we copy them onto the event order word for word.</li>${qTerms().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
- <div class="qps" style="break-inside:avoid;page-break-inside:avoid"><h3>Acceptance</h3><p style="margin:0 0 12px">To accept, sign and date below and return a copy with your deposit.</p>
+ ${q.notes?`<div class="qps"><h4>Notes</h4><p style="margin:0;white-space:pre-wrap">${esc(q.notes)}</p></div>`:''}
+ <div class="qps"><h4>Terms</h4><ul><li>A deposit of ${B.deposit}% (${QM(c.deposit)}) reserves the date. The balance is due before the event as agreed in your contract.</li><li>Final pricing is confirmed with your guaranteed guest count.</li><li>This proposal is valid until ${until}.</li><li>Please tell us about every allergy and dietary need in writing; we copy them onto the event order word for word.</li>${qTerms().map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="qps" style="break-inside:avoid;page-break-inside:avoid"><h4>Acceptance</h4><p style="margin:0 0 12px">To accept, sign and date below and return a copy with your deposit.</p>
  <div class="qsigs">${sig('Client',['Signature','Printed name and title','Date'])}${sig(esc(co),['Signature','Printed name and title','Date'])}</div></div>
  </article>`}
 function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
@@ -808,7 +809,7 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
  const sug=qSuggestCrew(q),cr=q.crew||sug;
  $('#qcrew').innerHTML=`<div class="qcrew">${B.roles.map(([id,label])=>`<label>${esc(label)}<input type="number" min="0" step="1" data-qcrew="${id}" value="${cr[id]||0}"></label>`).join('')}</div><p class="note" style="margin:4px 0 0">${c.heads} crew × ${c.hrs} h (event hours plus 3 h setup and breakdown).${q.crew?' <button class="sm" id="qcrewreset">Use suggested crew</button>':''}</p>`;
  const fl=qFlags(q,c);
- $('#qout').innerHTML=`<div class="ph"><h2>${esc(q.name||'Untitled event')}</h2><span class="src sample" style="margin:0">Sample prices</span></div>
+ $('#qout').innerHTML=`<div class="ph"><h3>${esc(q.name||'Untitled event')}</h3><span class="src sample" style="margin:0">Sample prices</span></div>
   <table><tbody>${c.lines.map(l=>`<tr><td>${esc(l.t)}<br><small class="muted">${esc(l.d)}</small></td><td class="r">${QM(l.a)}</td></tr>`).join('')}
   ${c.disc?`<tr><td>Discount (${q.disc}%)</td><td class="r">−${QM(c.disc)}</td></tr>`:''}
   <tr><td>Service charge (${B.service}% of food, bar &amp; add-ons)</td><td class="r">${QM(c.svc)}</td></tr>
@@ -818,20 +819,20 @@ function renderQuotes(){const q=S.qd,c=qCalc(q),B=S.qbook;
   <div>${fl.map(f=>`<p class="qflag ${f[0]}">${f[0]==='ok'?'✓':f[0]==='bad'?'⚠':'•'} ${esc(f[1])}</p>`).join('')}</div>
   <div class="chips"><button class="pri" id="qsave">${q.no?'Save new version':'Save quote'}</button><button id="qcopy">Approve &amp; copy for client</button><button id="qprop">Proposal preview</button><button id="qprint">Print proposal / PDF</button>${q.no&&q.status!=='Accepted'?`<button id="qaccept">Mark accepted</button><button id="qdecline">Mark declined</button>`:''}${q.status==='Accepted'?'<a class="btn" href="beo.html">Open BEO Studio →</a>':''}</div>
   <p class="note">Approving copies the client-facing quote for you to paste into your own email; costs and margin are never included. The proposal has signature lines for the client and you; print it or save it as a PDF. Set your company name, logo and terms under Proposal settings. Nothing is sent, signed or charged from here.</p>`;
- $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t),up=cc.lines.filter(l=>l.k.startsWith('up:')).reduce((a,l)=>a+l.a,0);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h3>${t[0].toUpperCase()+t.slice(1)}</h3><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small>${up?`<small class="qgup">incl. ${QM0(up)} menu upgrades</small>`:''}<button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
+ $('#qgbb').innerHTML=['classic','premium','signature'].map((t,i)=>{const cc=qCalc(q,t),up=cc.lines.filter(l=>l.k.startsWith('up:')).reduce((a,l)=>a+l.a,0);return `<div class="qopt ${t===q.tier?'on':''}"><small class="muted">${['Good','Better','Best'][i]}</small><h4>${t[0].toUpperCase()+t.slice(1)}</h4><div class="n">${QM0(cc.total)}</div><small>${QM(cc.per)}/guest · margin ${cc.margin.toFixed(0)}%</small>${up?`<small class="qgup">incl. ${QM0(up)} menu upgrades</small>`:''}<button class="sm" data-qtier="${t}" ${t===q.tier?'disabled':''}>${t===q.tier?'Selected':'Use this'}</button></div>`}).join('');
  const all=S.quotes;const open=all.filter(x=>['Draft','Approved','Sent'].includes(x.status)),won=all.filter(x=>x.status==='Accepted'),dec=all.filter(x=>x.status==='Declined');
  const avgM=all.length?all.reduce((a,x)=>a+x.margin,0)/all.length:null;
  $('#qkpi').innerHTML=[[open.length,'open quotes'],[QM0(open.reduce((a,x)=>a+x.total,0)),'value of open quotes'],[won.length+dec.length?Math.round(won.length/(won.length+dec.length)*100)+'%':'—','win rate (accepted ÷ decided)'],[avgM==null?'—':avgM.toFixed(1)+'%','average quoted margin']].map(k=>`<div class="kpi"><div class="n">${k[0]}</div><small>${k[1]}</small><span class="src real">Live</span></div>`).join('');
  const today=new Date().toISOString().slice(0,10);
  $('#qlist').innerHTML=all.length?[...all].reverse().map(x=>`<tr><td>Q-${x.no}${x.v>1?' v'+x.v:''}</td><td>${esc(x.name||'Untitled')}</td><td>${esc(x.date||'—')}</td><td class="r">${x.guests}</td><td class="r">${QM0(x.total)}</td><td class="r">${x.margin.toFixed(1)}%</td><td><span class="st ${x.status==='Accepted'?'on':x.status==='Declined'?'nc':'req'}">${x.status}${x.status!=='Accepted'&&x.status!=='Declined'&&x.until<today?' · expired':''}</span></td><td>${x.until}</td><td><button class="sm" data-qopen="${x.no}|${x.v}">Open</button></td></tr>`).join(''):'<tr><td colspan="9" class="muted">No saved quotes yet. Build one above and press Save quote.</td></tr>';
  const R=(lbl,key,step)=>`<label>${lbl}<input type="number" step="${step||1}" data-qb="${key}" value="${key.split('.').reduce((o,k)=>o[k],B)}"></label>`;
- $('#qbook').innerHTML=`<h3>Menu per guest</h3><div class="qbook">${Object.keys(B.menu).map(s=>['classic','premium','signature'].map(t=>R(`${s} · ${t}`,`menu.${s}.${t}`,0.5)).join('')).join('')}</div>
-  <h3>Bar per guest</h3><div class="qbook">${['beerwine','standard','premium'].map(b=>R(b==='beerwine'?'beer & wine':b,`bar.${b}`,0.5)).join('')}</div>
-  <h3>Add-ons per guest</h3><div class="qbook">${B.addons.map((a,i)=>R(a[1],`addons.${i}.2`,0.5)).join('')}</div>
-  <h3>Menu item upcharges <small class="muted">(per serving, by item name)</small></h3>${Object.keys(B.upcharges||{}).length?Object.keys(B.upcharges).map(n=>`<div class="qupl"><span>${esc(n)}</span><input type="number" min="0" step="0.5" data-qupn="${esc(n)}" value="${B.upcharges[n]}" aria-label="Upcharge per serving for ${esc(n)}"><button class="sm" data-qupdel="${esc(n)}" aria-label="Remove upcharge for ${esc(n)}">✕</button></div>`).join(''):'<p class="note" style="margin:0 0 6px">None yet. Add one with the +$ box next to a menu item in the quote builder.</p>'}
-  <h3>Rentals per guest</h3><div class="qbook">${Object.keys(B.rent).map(s=>R(s,`rent.${s}`,0.5)).join('')}</div>
-  <h3>Staff: bill rate and wage per hour</h3><div class="qbook">${B.roles.map((r,i)=>R(r[1]+' · bill',`roles.${i}.2`)+R(r[1]+' · wage',`roles.${i}.3`)).join('')}</div>
-  <h3>Rules</h3><div class="qbook">${R('Food cost %','foodCost')}${R('Bar cost %','barCost')}${R('Rental cost %','rentCost')}${R('Labor burden %','burden')}${R('Overhead % of sales','overhead')}${R('Service charge %','service')}${R('Sales tax %','tax',0.25)}${R('Deposit %','deposit')}${R('Minimum ($)','minimum',50)}${R('Target margin %','target')}${R('Quote valid (days)','valid')}</div>
+ $('#qbook').innerHTML=`<h4>Menu per guest</h4><div class="qbook">${Object.keys(B.menu).map(s=>['classic','premium','signature'].map(t=>R(`${s} · ${t}`,`menu.${s}.${t}`,0.5)).join('')).join('')}</div>
+  <h4>Bar per guest</h4><div class="qbook">${['beerwine','standard','premium'].map(b=>R(b==='beerwine'?'beer & wine':b,`bar.${b}`,0.5)).join('')}</div>
+  <h4>Add-ons per guest</h4><div class="qbook">${B.addons.map((a,i)=>R(a[1],`addons.${i}.2`,0.5)).join('')}</div>
+  <h4>Menu item upcharges <small class="muted">(per serving, by item name)</small></h4>${Object.keys(B.upcharges||{}).length?(()=>{const un=Object.keys(B.upcharges).filter(n=>!qNameUsed(n)).length;return un?`<p class="note qunused" role="status" style="margin:0 0 6px">${un} upcharge${un>1?'s are':' is'} not used by any quote or the current menu. Remove ${un>1?'them':'it'} with ✕ if you no longer need ${un>1?'them':'it'}; nothing is removed automatically.</p>`:''})()+Object.keys(B.upcharges).map(n=>`<div class="qupl"><span>${esc(n)}${qNameUsed(n)?'':' <span class="st nc qunusedtag">not used by any quote</span>'}</span><input type="number" min="0" step="0.5" data-qupn="${esc(n)}" value="${B.upcharges[n]}" aria-label="Upcharge per serving for ${esc(n)}"><button class="sm" data-qupdel="${esc(n)}" aria-label="Remove upcharge for ${esc(n)}">✕</button></div>`).join(''):'<p class="note" style="margin:0 0 6px">None yet. Add one with the +$ box next to a menu item in the quote builder.</p>'}
+  <h4>Rentals per guest</h4><div class="qbook">${Object.keys(B.rent).map(s=>R(s,`rent.${s}`,0.5)).join('')}</div>
+  <h4>Staff: bill rate and wage per hour</h4><div class="qbook">${B.roles.map((r,i)=>R(r[1]+' · bill',`roles.${i}.2`)+R(r[1]+' · wage',`roles.${i}.3`)).join('')}</div>
+  <h4>Rules</h4><div class="qbook">${R('Food cost %','foodCost')}${R('Bar cost %','barCost')}${R('Rental cost %','rentCost')}${R('Labor burden %','burden')}${R('Overhead % of sales','overhead')}${R('Service charge %','service')}${R('Sales tax %','tax',0.25)}${R('Deposit %','deposit')}${R('Minimum ($)','minimum',50)}${R('Target margin %','target')}${R('Quote valid (days)','valid')}</div>
   <p class="note">Sales tax and service charge rules vary; check how your accountant wants them applied.</p>`;
 }
 function qFromLead(l){const p=qualify(l.text),q=QDEF();q.guests=p.guests||100;q.style=p.style||'plated';q.lead=l.id;q.budget=p.budget;q.diet=p.diet;
@@ -929,7 +930,7 @@ renderPropSet();renderQuotes();
 </script>
 <script>/* Wide tables scroll sideways on phones: make each scroll box reachable by keyboard and named for screen readers. */
 document.querySelectorAll('.scroll').forEach(el=>{if(el.hasAttribute('tabindex'))return;el.tabIndex=0;el.setAttribute('role','region');
- const h=el.querySelector('h2,h3')||(el.closest('.card')||el).querySelector('h2,h3')||el.closest('section')&&el.closest('section').querySelector('h1');el.setAttribute('aria-label',h?h.textContent.trim():'Table')});</script>
+ const h=el.querySelector('h3,h4')||(el.closest('.card')||el).querySelector('h3,h4')||el.closest('section')&&el.closest('section').querySelector('h2');el.setAttribute('aria-label',h?h.textContent.trim():'Table')});</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
