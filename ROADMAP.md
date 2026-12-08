@@ -5,23 +5,25 @@ Items marked **(Dana)** need Dana to do something, such as create an account, ap
 
 ## Next up
 1. Web Push server design (VAPID). The service worker already handles `push`. Write the server as a small, documented function ready to deploy (code only, nothing deployed). **(Dana)**: choose a host to run it. The 2026-11-29 research notes FCM is still no-cost; that suggestion is not yet accepted.
-2. Price book: optional "Remove all unused upcharges" button with a confirm step (one tap clears the flagged rows; still never automatic).
-3. Screen-reader check by a person (VoiceOver/TalkBack) of Live Mode announcements and BEO Studio rows; automated checks pass.
-4. Research suggestions waiting for Dana's yes (not acted on): from 2026-11-28, replace Prismm with an uploaded floor plan, one-tap "push all later cues by N minutes" with a watch alert, a low-cost model test sheet for BEO filling; from 2026-11-29, "BEO changed" detection (push only changed lines after manager approval), FCM for push alerts, a one-page crew locator privacy notice with locked defaults; from 2026-12-05, a read-only Showcall MCP connector (next cue, who is checked into a zone; no writes), per-person locator opt-in with a "decline" that still delivers cues plus an owner-portal state notice generator (CT, ME, MN rules), and two small document models added to the BEO extraction test; from 2026-12-06, an "Ask Showcall" read-only question box for managers, NFC tap-in tags for venue zones, and Agora as a calling candidate next to Twilio.
-5. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
-6. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
-7. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
-8. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
+2. Screen-reader check by a person (VoiceOver/TalkBack) of Live Mode announcements and BEO Studio rows; automated checks pass.
+3. Research suggestions waiting for Dana's yes (not acted on): from 2026-11-28, replace Prismm with an uploaded floor plan, one-tap "push all later cues by N minutes" with a watch alert, a low-cost model test sheet for BEO filling; from 2026-11-29, "BEO changed" detection (push only changed lines after manager approval), FCM for push alerts, a one-page crew locator privacy notice with locked defaults; from 2026-12-05, a read-only Showcall MCP connector (next cue, who is checked into a zone; no writes), per-person locator opt-in with a "decline" that still delivers cues plus an owner-portal state notice generator (CT, ME, MN rules), and two small document models added to the BEO extraction test; from 2026-12-06, an "Ask Showcall" read-only question box for managers, NFC tap-in tags for venue zones, and Agora as a calling candidate next to Twilio; from 2026-12-07, a name check against a same-name competitor (read-only trademark search and 5 name options), a "human decides" rule and pre-use notice for zone check-ins and no-show flags (CA and CO automated-decision rules start Jan 1, 2027), and a watch-voice accuracy test (on-device vs a low-cost transcription model with zone names).
+4. Cloud adapter for `store.js`: write the adapter for whichever backend Dana picks (connect/push/pull already stubbed). Ready taps and event codes need it to work across phones. **(Dana)**: pick the backend.
+5. Website request form: wire it to a form endpoint. **(Dana)**: pick Formspree, Basin or a Google Form.
+6. Nowsta connection research: what their API or partner program allows. Ask, don't sign up.
+7. Native watch apps: a Wear OS tile and an AsteroidOS QML app, built as separate folders with build instructions.
 
 ## Waiting on Dana
 - Turn on GitHub Pages: Settings › Pages › main / root.
 - Pick a backend host for shared logins (Supabase, Firebase or similar). Each needs Dana's account. This is now the one thing that makes event codes work across phones: `store.js` is ready for it.
-- Daily Research reports end with three suggestions each (12 open now, listed in Next up item 4; the 12-05 locator opt-in and state notice idea touches workplace-monitoring laws, so worth a look). Reply yes on any (a comment on the report works) and the build task will pick it up.
+- Daily Research reports end with three suggestions each (15 open now, listed in Next up item 3; the 12-07 "human decides" rule and the 12-05 locator opt-in both touch workplace-monitoring and automated-decision laws with a Jan 1, 2027 date, so worth a look first). Reply yes on any (a comment on the report works) and the build task will pick it up.
 - Check the new proposal settings with your real company name and logo on your own device (they stay in your browser, never in the repo).
 - Pick a form endpoint for the website request form (Formspree, Basin or a Google Form).
 - Approve any paid service before it's added.
+- Security (12-07 research): make sure crew phones and laptops run Chrome 157.0.8103.50 or later (an actively exploited Chrome flaw). Nothing to change in Showcall's own code.
 
 ## Done
+- 2026-12-08: Price book "Remove all N unused…" button: lists the flagged upcharge names and asks first ("Yes, remove N" / "Cancel"); only unused entries go, in-use ones are never touched, saved quotes keep their prices. Focus moves to the confirm and back.
+- 2026-12-08: Smoke tests 286 -> 298 checks (asks first, Cancel keeps all, Yes removes only unused, focus); a11y check adds the confirm view, clean at 390 and 1300 px.
 - 2026-12-07: Owner portal headings: one page h1 ("Showcall owner portal", screen-reader only) with h2 section titles, h3 card titles and h4 sub-headings; styles remapped so the look is unchanged.
 - 2026-12-07: Price book flags upcharges on item names that no saved quote or current menu row uses ("not used by any quote", with a count note). Nothing removed automatically.
 - 2026-12-07: Smoke tests 278 -> 286 checks (unused upcharge flag, kept until removed, flag clears; one h1 on every owner section); a11y clean at 390 and 1300 px.
