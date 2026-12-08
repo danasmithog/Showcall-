@@ -276,6 +276,20 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('unused upcharge is kept until removed' + W, (await state(p, 'showcall-owner')).qbook.upcharges['Retired sample dish'] === 4);
     await p.click('[data-qupdel="Retired sample dish"]');
     ok('removing it clears the flag' + W, !('Retired sample dish' in (await state(p, 'showcall-owner')).qbook.upcharges) && !(await p.locator('#qbook .qunused').count()) && (await state(p, 'showcall-owner')).qbook.upcharges[SIR + ' (8 oz)'] === 6);
+    // "Remove all unused" with a confirm step: nothing goes until Yes, Cancel keeps everything, in-use upcharges never go
+    await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('showcall-owner')); o.qbook.upcharges['Old sample A'] = 3; o.qbook.upcharges['Old sample B'] = 5; localStorage.setItem('showcall-owner', JSON.stringify(o)); });
+    await p.reload(); await p.waitForTimeout(300);
+    ok('"Remove all unused" button shows the count' + W, /Remove all 2 unused/.test(await p.locator('#qunusedall').innerText()));
+    await p.click('#qunusedall');
+    ok('"Remove all" asks first and lists the names' + W, await p.locator('#qunusedyes').count() && /Old sample A.*Old sample B/.test(await p.locator('#qbook .qunusedask').innerText()) && (await state(p, 'showcall-owner')).qbook.upcharges['Old sample A'] === 3);
+    ok('confirm step focuses the Yes button' + W, await p.evaluate(() => document.activeElement && document.activeElement.id === 'qunusedyes'));
+    await p.click('#qunusedno');
+    const ku = (await state(p, 'showcall-owner')).qbook.upcharges;
+    ok('Cancel removes nothing' + W, ku['Old sample A'] === 3 && ku['Old sample B'] === 5 && /Nothing removed/.test(await p.locator('#qbook').innerText()) && await p.evaluate(() => document.activeElement && document.activeElement.id === 'qunusedall'));
+    await p.click('#qunusedall'); await p.click('#qunusedyes');
+    const ru = (await state(p, 'showcall-owner')).qbook.upcharges;
+    ok('Yes removes only the unused upcharges' + W, !('Old sample A' in ru) && !('Old sample B' in ru) && ru[SIR + ' (8 oz)'] === 6, JSON.stringify(ru));
+    ok('removal is confirmed and the flag clears' + W, /Removed 2 unused upcharges/.test(await p.locator('#qbook .qunuseddone').innerText()) && !(await p.locator('#qunusedall').count()) && !(await p.locator('#qbook .qunused').count()));
     await p.click('[data-qb="minimum"]', { clickCount: 3 }); await p.keyboard.type('3000');
     ok('price book typing keeps focus' + W, (await state(p, 'showcall-owner')).qbook.minimum === 3000);
     await p.fill('[data-qb="minimum"]', '2500');

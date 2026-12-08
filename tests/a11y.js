@@ -12,6 +12,7 @@ catch (e) { console.error('Install first: npm i --no-save axe-core playwright');
 
 const VIEWS = [
   ['website', 'index.html'], ['owner portal', 'owner.html'], ['BEO Studio', 'beo.html'],
+  ['price book "remove unused" confirm', 'owner.html#quotes', async p => { await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('showcall-owner') || '{}'); if (o.qbook) { o.qbook.upcharges = Object.assign(o.qbook.upcharges || {}, { 'Old sample A': 3 }); localStorage.setItem('showcall-owner', JSON.stringify(o)); } }); await p.reload(); await p.waitForTimeout(200); if (await p.locator('#qunusedall').count()) await p.click('#qunusedall'); }],
   ['quote builder + proposal', 'owner.html#quotes', async p => { await p.selectOption('#qmenufrom', 'tpl:wedding'); await p.click('#qprop'); }], ['app start', 'app.html'],
   ...['shift', 'team', 'chat', 'tasks', 'games', 'watch'].map(t => ['crew ' + t, 'app.html', async p => { await p.click('[data-lay=floor]'); await p.click(`[data-tab=${t}]`); }]),
   ['planner', 'app.html', async p => p.click('[data-lay=planner]')],
