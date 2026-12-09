@@ -308,18 +308,52 @@ async function pushOut(kind,title,body,sev){
  const url=location.href.split('#')[0].replace(/[^/]*$/,'app.html');
  const msg={topic:pushTopic(),title:pushSafe(title),message:pushSafe(body)||' ',priority:pri,tags,click:url};
  const entry={at:S.clock,kind,title:msg.title,ok:null};S.push.log.unshift(entry);S.push.log=S.push.log.slice(0,12);
- try{const r=await fetch(S.push.server.replace(/\/$/,''),{method:'POST',body:JSON.stringify(msg)});entry.ok=r.ok;entry.err=r.ok?'':'HTTP '+r.status}
- catch(e){entry.ok=false;entry.err='offline or blocked'}
+ const errs=[];
+ if(S.push.server){try{const r=await fetch(S.push.server.replace(/\/$/,''),{method:'POST',body:JSON.stringify(msg)});if(!r.ok)errs.push('ntfy HTTP '+r.status)}catch(e){errs.push('ntfy offline or blocked')}}
+ if(wpReady()){try{const r=await fetch(wpUrl(S.push.wp.url)+'/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.push.wp.key},body:JSON.stringify({channel:msg.topic,title:msg.title,body:msg.message,sev,id:String(Date.now().toString(36))})});
+  if(r.ok){const j=await r.json().catch(()=>({}));entry.sent=j.sent|0}else errs.push(r.status===401?'push server: send key not accepted':'push server HTTP '+r.status)}catch(e){errs.push('push server offline or blocked')}}
+ entry.ok=!errs.length;entry.err=errs.join('; ');
  save();if(S.lay==='manager')render();return entry.ok}
+/* Showcall push server (push-server/ in the repo): standard Web Push, so crew get alerts with no extra app.
+   Off until the manager enters a server address and send key; crew opt in on their own phone by tapping. */
+S.push.wp=S.push.wp||{url:'',key:''};
+function wpUrl(u){return String(u||'').trim().replace(/\/+$/,'')}
+function wpReady(){return /^https:\/\/|^http:\/\/localhost[:/]/.test(wpUrl(S.push.wp.url))&&String(S.push.wp.key||'').length>=16}
+function joinLink(){const base=location.href.split('#')[0].replace(/[^/]*$/,'app.html');return base+'#alerts='+encodeURIComponent(wpUrl(S.push.wp.url))+'~'+encodeURIComponent(pushTopic())}
+function readAlertsLink(){try{const h=location.hash.match(/^#alerts=([^~]+)~(.+)$/);if(!h)return false;const url=decodeURIComponent(h[1]),ch=decodeURIComponent(h[2]);history.replaceState(null,'',location.pathname);
+ if(/^https:\/\/|^http:\/\/localhost[:/]/.test(url)&&/^[A-Za-z0-9_-]{8,64}$/.test(ch)){S.wpJoin={url,ch};S.wpMsg='';S.started=true;S.lay='floor';S.tab='watch';return true}}catch(e){}return false}
+readAlertsLink();addEventListener('hashchange',()=>{if(readAlertsLink()){save();render()}});
+function b64uBytes(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function wpSubscribe(){const J=S.wpJoin;if(!J)return;
+ try{if(!('serviceWorker' in navigator)||!('PushManager' in window)){S.wpMsg='This browser can\'t get background alerts. On iPhone, add Showcall to your home screen first.';return}
+  if('Notification' in window&&Notification.permission!=='granted'){const r=await Notification.requestPermission();if(r!=='granted'){S.wpMsg='Notifications were blocked. Turn them on in your phone settings for Showcall.';return}}
+  const kr=await fetch(J.url+'/vapid-public-key');if(!kr.ok)throw new Error('key');const {key}=await kr.json();
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
+  const sj=sub.toJSON?sub.toJSON():sub;
+  const r=await fetch(J.url+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:J.ch,subscription:sj})});
+  if(!r.ok)throw new Error('sub '+r.status);
+  S.wpSub={url:J.url,ch:J.ch,endpoint:sj.endpoint};S.wpMsg='Background alerts on. Cues reach this phone and a paired watch even when Showcall is closed.'}
+ catch(e){S.wpMsg='Couldn\'t reach the push server. Check your signal and try again.'}}
+async function wpUnsubscribe(){const W=S.wpSub;if(!W)return;
+ try{await fetch(W.url+'/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:W.ch,endpoint:W.endpoint})})}catch(e){}
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+ S.wpSub=null;S.wpMsg='Background alerts off on this phone.'}
 function pushCard(){const P=S.push,t=pushTopic(),srv=P.server.replace(/^https?:\/\//,'').replace(/\/$/,'');
  return `<div class="card"><div class="ph"><h2>Live push to phones &amp; watches</h2><span class="st ${P.on?'work':'proto'}">${P.on?'On':'Off'}</span></div>
  <p class="note" style="margin:0">Real push notifications, even when the app is closed or the phone is locked. Crew install the free <b>ntfy</b> app once and subscribe to this event's channel. Wear OS watches mirror it automatically; AsteroidOS watches through AsteroidOS Sync or Gadgetbridge.</p>
- <div class="row"><div><h3>Channel</h3><small><code>${esc(t)}</code> on ${esc(srv)}</small></div><button class="sm" data-act="push-newtopic">New channel</button></div>
+ <div class="row"><div><h3>Channel</h3><small><code>${esc(t)}</code>${srv?' on '+esc(srv):' (ntfy off)'}</small></div><button class="sm" data-act="push-newtopic">New channel</button></div>
  <div class="chips"><button data-act="push-toggle" class="${P.on?'':'pri'}">${P.on?'Turn push off':'Turn push on'}</button><button data-act="push-test">Send test push</button><button data-act="push-share">Share join link with crew</button></div>
  <div class="chips">${[['cues','Run-of-show cues'],['late','Running-late changes'],['updates','Huddle updates']].map(([k,l])=>`<button class="sm" data-act="push-kind" data-k="${k}" aria-pressed="${!!P[k]}">${P[k]?'✓ ':''}${l}</button>`).join('')}</div>
  <details><summary>How crew join (1 minute)</summary><ol class="note"><li>Install <b>ntfy</b> from Google Play or F-Droid.</li><li>Tap <b>+</b>, enter the channel name above${srv!=='ntfy.sh'?` and server ${esc(srv)}`:''}, subscribe.</li><li>Keep the watch paired; ntfy alerts show on the watch like any phone notification.</li><li>iPhone: install ntfy from the App Store, same steps.</li></ol></details>
- <label class="note" style="display:grid;gap:4px">Push server (use your own for privacy)<input data-pushsrv value="${esc(P.server)}" aria-label="Push server"></label>
- ${P.log.length?`<div>${P.log.slice(0,5).map(l=>`<div class="row"><small>${fmt(l.at)} · ${esc(l.title)}</small><span class="st ${l.ok?'work':l.ok===false?'warn':'proto'}">${l.ok?'Delivered to server':l.ok===false?esc(l.err||'Failed'):'Sending'}</span></div>`).join('')}</div>`:''}
+ <label class="note" style="display:grid;gap:4px">ntfy server (use your own for privacy; leave empty to skip ntfy)<input data-pushsrv value="${esc(P.server)}" aria-label="ntfy server"></label>
+ <details class="wpbox"${P.wp.url?' open':''}><summary>Showcall push server <span class="st ${wpReady()?'work':'plan'}">${wpReady()?'Set':'Not set up'}</span></summary>
+  <p class="note">Standard web push: crew get alerts without installing ntfy. Needs the Showcall push server running on a host your company picks (setup in <code>push-server/README.md</code>). Both routes can run together.</p>
+  <label class="note" style="display:grid;gap:4px">Server address<input data-wpsrv value="${esc(P.wp.url)}" placeholder="https://push.example.com" aria-label="Showcall push server address" inputmode="url" autocomplete="off"></label>
+  <label class="note" style="display:grid;gap:4px">Send key (stays on this phone)<input data-wpkey type="password" value="${esc(P.wp.key)}" aria-label="Push server send key" autocomplete="off"></label>
+  ${wpReady()?`<p class="note">"Share join link" now includes a link that lets each person turn on background alerts with one tap.</p>`:''}
+ </details>
+ ${P.log.length?`<div>${P.log.slice(0,5).map(l=>`<div class="row"><small>${fmt(l.at)} · ${esc(l.title)}</small><span class="st ${l.ok?'work':l.ok===false?'warn':'proto'}">${l.ok?(l.sent!=null?'Sent to '+l.sent+' phone'+(l.sent===1?'':'s'):'Delivered to server'):l.ok===false?esc(l.err||'Failed'):'Sending'}</span></div>`).join('')}</div>`:''}
  <p class="note">Only the event manager can send. Door, parking and ice codes, phone numbers and guest details are stripped before anything leaves this phone.</p></div>`}
 /* Built-in connector: phone notifications + vibration. On Android, Wear OS watches mirror these automatically;
    AsteroidOS watches get them through AsteroidOS Sync or Gadgetbridge. Works while the app is open; background
@@ -537,6 +571,7 @@ function secAlerts(){
  ${S.alerts?`<div class="chips"><button class="sm" data-act="testalert">Send a test cue</button><button class="sm" data-act="alertsoff">Turn off</button></div>`:`<button class="pri" data-act="alerts">Turn on phone &amp; watch alerts</button>`}
  ${S.alertMsg?`<p class="note">${esc(S.alertMsg)}</p>`:''}
  <p class="note">These work while Showcall is open.${perm==='denied'?' Notifications are blocked for this site in your phone settings.':''}</p>
+ ${S.wpJoin||S.wpSub?`<div class="row" style="align-items:flex-start"><div><h3>Background alerts on this phone</h3><small>${S.wpSub?'On. Cues from your event manager arrive even when Showcall is closed or the phone is locked.':'Your event manager sent you a link for background alerts. Tap to turn them on for this phone only; you can turn them off any time.'}</small></div>${S.wpSub?`<button class="sm" data-act="wp-unsub">Turn off</button>`:`<button class="sm pri" data-act="wp-sub">Turn on background alerts</button>`}</div>${S.wpMsg?`<p class="note" role="status">${esc(S.wpMsg)}</p>`:''}`:''}
  <div class="row" style="align-items:flex-start"><div><h3>With the app closed: live push</h3><small>${S.push.on?`Your manager is sending live push on channel <code>${esc(pushTopic())}</code>. Install the free <b>ntfy</b> app, tap +, and subscribe to that channel. Cues then reach your phone and watch even when Showcall is closed or the phone is locked.`:'Your event manager turns on live push from the Manager view, then shares a channel name for you to subscribe to in the free ntfy app.'}</small></div>${S.push.on?`<button class="sm" data-act="push-copytopic">Copy channel</button>`:''}</div></div>`;
 }
 function secWatch(){
@@ -865,7 +900,12 @@ document.addEventListener('click',e=>{
  if(d.act==='push-newtopic'){S.push.topic='';pushTopic();S.toast='New channel made. Crew need to subscribe again.';save();render();return}
  if(d.act==='push-kind'){S.push[d.k]=!S.push[d.k];save();render();return}
  if(d.act==='push-test'){if(!S.push.on){S.toast='Turn push on first.';render();return}pushOut('cues','Showcall test','If you see this on your phone and watch, push works.','go').then(ok=>{S.toast=ok?'Test sent. Check a subscribed phone.':'Could not reach the push server.';render()});return}
- if(d.act==='push-share'){const t=pushTopic(),srv=S.push.server.replace(/\/$/,'');shareText('Join Showcall alerts',`Get tonight's Showcall cues on your phone and watch:\n1. Install the free ntfy app.\n2. Subscribe to: ${t}${srv!=='https://ntfy.sh'?' (server '+srv+')':''}\nWeb: ${srv}/${t}`).then(()=>render());return}
+ if(d.act==='push-share'){const t=pushTopic(),srv=S.push.server.replace(/\/$/,'');const parts=[];
+  if(wpReady())parts.push(`Open this link on your phone and tap "Turn on background alerts":\n${joinLink()}`);
+  if(srv)parts.push(`${parts.length?'Or use ntfy: ':''}1. Install the free ntfy app.\n2. Subscribe to: ${t}${srv!=='https://ntfy.sh'?' (server '+srv+')':''}\nWeb: ${srv}/${t}`);
+  shareText('Join Showcall alerts',`Get tonight's Showcall cues on your phone and watch:\n`+(parts.join('\n\n')||'Ask your manager for the channel.')).then(()=>render());return}
+ if(d.act==='wp-sub'){wpSubscribe().then(()=>{save();render()});return}
+ if(d.act==='wp-unsub'){wpUnsubscribe().then(()=>{save();render()});return}
  if(d.act==='live-on'){S.live=true;keepAwake(true);save();render();scrollTo(0,0);const x=document.querySelector('.live [data-act=live-off]');if(x)x.focus();return}
  if(d.act==='live-off'){S.live=false;keepAwake(false);save();render();scrollTo(0,0);const x=document.querySelector('[data-act=live-on]');if(x)x.focus();return}
  if(d.act==='ready'){const nb=nextBeat();if(!nb)return;S.ready=S.ready||{};const v=S.ready[nb.id]=S.ready[nb.id]||[],i=v.indexOf(S.me),st=readyStale(nb.id),j=st.indexOf(S.me);
@@ -919,7 +959,7 @@ document.addEventListener('click',e=>{
  if(d.jump){S.clock=+d.jump;retime();tick();save();render();return}
  if(d.ch){S.ch=d.ch;save();render();return}
  if(d.act==='play'){S.play=!S.play;save();render();return}
- if(d.act==='reset'){const lay=S.lay,me_=S.me;S=JSON.parse(JSON.stringify(DEF));S.lay=lay;S.me=me_;S.started=true;S.clock=T(19,10);save();render();return}
+ if(d.act==='reset'){const lay=S.lay,me_=S.me,keep={push:S.push,wpJoin:S.wpJoin,wpSub:S.wpSub};S=JSON.parse(JSON.stringify(DEF));Object.assign(S,keep);S.lay=lay;S.me=me_;S.started=true;S.clock=T(19,10);save();render();return}
  if(d.act==='nextq'){S.qi++;S.ans=null;save();render();return}
  if(d.act==='simacks'){for(const c of cues())if(S.fired.includes(c.id))S.acks[c.id]=[...new Set([...(S.acks[c.id]||[]),...PEOPLE.filter((p,i)=>i%4!==3).map(p=>p.n)])];save();render();return}
  if(d.act&&d.act.startsWith('upd-')){const n0=S.updates.length;setTimeout(()=>{if(S.updates.length>n0)pushOut('updates','Floor update',S.updates[S.updates.length-1].text,'warn')},0)}
@@ -948,7 +988,9 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.assign){seedShifts();const x=S.shifts.find(y=>y.id==t.dataset.assign);x.who=t.value||null;x.status=t.value?'assigned':'open';save();render();return}
  if(['nsEv','nsRole','nsStart','nsEnd','nsN'].includes(t.id)){S.newShift={ev:$('#nsEv').value,role:$('#nsRole').value,start:$('#nsStart').value,end:$('#nsEnd').value,n:+$('#nsN').value||1};save();return}
  if(t.id!=='csv'||!t.files||!t.files[0])return;const f=t.files[0];f.text().then(txt=>{S.importMsg=importStaff(txt);save();render()}).catch(()=>{S.importMsg='Could not read that file.';render()})});
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pushsrv!==undefined){const v=e.target.value.trim();if(/^https:\/\//.test(v)){S.push.server=v;save()}return}if(e.target.id==='draft')S.draft=e.target.value;if(e.target.id==='lateNote')S.lateDraft.note=e.target.value});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pushsrv!==undefined){const v=e.target.value.trim();if(!v||/^https:\/\//.test(v)){S.push.server=v;save()}return}
+ if(e.target.dataset&&e.target.dataset.wpsrv!==undefined){S.push.wp.url=wpUrl(e.target.value);save();return}
+ if(e.target.dataset&&e.target.dataset.wpkey!==undefined){S.push.wp.key=e.target.value.trim();save();return}if(e.target.id==='draft')S.draft=e.target.value;if(e.target.id==='lateNote')S.lateDraft.note=e.target.value});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
  if(f==='sform2'){seedShifts();const n=S.newShift,ev=EVENTS.find(e=>e[0]===n.ev);let id=Math.max(...S.shifts.map(y=>y.id));for(let i=0;i<Math.min(20,n.n||1);i++)S.shifts.push({id:++id,ev:n.ev,date:ev[1],role:n.role,start:n.start,end:n.end,who:null,status:'open'});S.toast=`Added ${n.n} open ${n.role} shift${n.n>1?'s':''}.`}
  if(f==='jform'){const raw=$('#jcode').value;S.joinDraft=raw;

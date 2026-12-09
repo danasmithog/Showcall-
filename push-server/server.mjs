@@ -1,0 +1,117 @@
+// Showcall push server: the request handler. Host-neutral: it takes a standard Request and returns a Response,
+// so node.mjs (any Node host) and worker.mjs (Cloudflare Workers) both wrap this same code.
+//
+// Endpoints
+//   GET  /health              -> { ok: true }
+//   GET  /vapid-public-key    -> { key }            the app needs this to subscribe a phone
+//   POST /subscribe           { channel, subscription }   a crew phone opts in (from the app, by the person's own tap)
+//   POST /unsubscribe         { channel, endpoint }       a crew phone opts out
+//   POST /send                { channel, title, body, sev, id }   manager only: needs "Authorization: Bearer <SEND_KEY>"
+//
+// Rules this server keeps
+//   - It only sends when the event manager's app calls /send. Nothing is scheduled, repeated or replied to here.
+//   - Door, parking and ice codes and phone numbers are stripped again on the server, as the app already does.
+//   - It stores only push subscriptions (an endpoint URL and two keys per phone) by channel. No names, no location.
+//   - It only posts to known browser push services, never to an arbitrary URL.
+
+import { sendPush } from './webpush.mjs';
+
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /\.notify\.windows\.com$/, /^push\.services\.mozilla\.com$/];
+const CHANNEL = /^[A-Za-z0-9_-]{8,64}$/;
+const MAX_PER_CHANNEL = 500;
+
+export function pushSafe(t) {
+  return String(t || '')
+    .replace(/\+?\d[\d\s().-]{6,}\d/g, '[in vault]')
+    .replace(/\b(code|pin|gate|door|ice|parking|validation)\b((\s+code)|\s*[:#])*\s*(?=[A-Z0-9-]*\d)[A-Z0-9-]{3,}\b/gi, '$1 [in vault]');
+}
+
+export function validEndpoint(endpoint, extraHosts = []) {
+  try {
+    const u = new URL(endpoint);
+    if (extraHosts.includes(u.host)) return true; // local test push service only
+    return u.protocol === 'https:' && PUSH_HOSTS.some(r => r.test(u.hostname));
+  } catch (e) { return false; }
+}
+
+/** In-memory store (good for tests and a single always-on process). Same async shape as the others. */
+export class MemoryStore {
+  constructor() { this.m = new Map(); }
+  async list(ch) { return [...(this.m.get(ch) || new Map()).values()]; }
+  async put(ch, sub) { const c = this.m.get(ch) || new Map(); c.set(sub.endpoint, sub); this.m.set(ch, c); return c.size; }
+  async remove(ch, endpoint) { const c = this.m.get(ch); return !!(c && c.delete(endpoint)); }
+}
+
+function sameKey(a, b) { // constant-time compare for the send key
+  a = String(a || ''); b = String(b || '');
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0 && b.length >= 16;
+}
+
+/**
+ * config: { vapid: { publicKey, privateKey, subject }, sendKey, allowOrigin, store, fetchImpl?, extraPushHosts? }
+ * extraPushHosts is for local tests only (a fake push service on localhost).
+ */
+export function createHandler(config) {
+  const { vapid, sendKey, store } = config;
+  const origins = String(config.allowOrigin || 'https://danasmithog.github.io').split(',').map(s => s.trim());
+  const extra = config.extraPushHosts || [];
+
+  return async function handle(req) {
+    const origin = req.headers.get('Origin') || '';
+    const cors = {
+      'Access-Control-Allow-Origin': origins.includes(origin) ? origin : origins[0],
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '600',
+      Vary: 'Origin',
+    };
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
+    if (req.method === 'GET' && path === '/health') return json({ ok: true });
+    if (req.method === 'GET' && path === '/vapid-public-key') return json({ key: vapid.publicKey });
+    if (req.method !== 'POST') return json({ error: 'not found' }, 404);
+
+    let data;
+    try {
+      const text = await req.text();
+      if (text.length > 8192) return json({ error: 'too large' }, 413);
+      data = JSON.parse(text);
+    } catch (e) { return json({ error: 'send JSON' }, 400); }
+    const ch = String(data.channel || '');
+    if (!CHANNEL.test(ch)) return json({ error: 'channel must be 8-64 letters, digits, - or _' }, 400);
+
+    if (path === '/subscribe') {
+      const s = data.subscription || {};
+      if (!validEndpoint(s.endpoint, extra) || !s.keys || !s.keys.p256dh || !s.keys.auth) return json({ error: 'not a browser push subscription' }, 400);
+      const current = await store.list(ch);
+      if (!current.some(x => x.endpoint === s.endpoint) && current.length >= MAX_PER_CHANNEL) return json({ error: 'channel is full' }, 429);
+      const n = await store.put(ch, { endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } });
+      return json({ ok: true, count: n }, 201);
+    }
+    if (path === '/unsubscribe') {
+      return json({ ok: true, removed: await store.remove(ch, String(data.endpoint || '')) });
+    }
+    if (path === '/send') {
+      const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      if (!sameKey(auth, sendKey)) return json({ error: 'manager send key needed' }, 401);
+      const sev = ['stop', 'warn', 'go'].includes(data.sev) ? data.sev : 'warn';
+      const payload = {
+        title: pushSafe(data.title).slice(0, 120) || 'Showcall',
+        body: pushSafe(data.body).slice(0, 1000),
+        sev,
+        id: String(data.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || null,
+      };
+      const subs = await store.list(ch);
+      const opts = { ttl: sev === 'stop' ? 600 : 300, urgency: sev === 'stop' ? 'high' : 'normal', topic: payload.id || undefined };
+      const res = await Promise.all(subs.map(s => sendPush(s, payload, vapid, opts, config.fetchImpl)));
+      let removed = 0;
+      for (let i = 0; i < subs.length; i++) if (res[i].gone) { await store.remove(ch, subs[i].endpoint); removed++; }
+      return json({ ok: true, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok && !r.gone).length, removed });
+    }
+    return json({ error: 'not found' }, 404);
+  };
+}
