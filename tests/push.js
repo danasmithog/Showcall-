@@ -89,12 +89,39 @@ function newPhone(id) {
   ok('CORS answers only the allowed origin', (await h(new Request('https://push.test/subscribe', { method: 'OPTIONS', headers: { Origin: 'https://other.example' } }))).headers.get('Access-Control-Allow-Origin') === 'https://example.github.io');
   ok('unsubscribe removes the phone', (await (await post('/unsubscribe', { channel: 'showcall-test01', endpoint: real.sub.endpoint })).json()).removed === true && (await store.list('showcall-test01')).length === 0);
 
+  // Rotation: a phone re-registers with its old address, the old one is dropped
+  await post('/subscribe', { channel: 'showcall-test02', subscription: real.sub });
+  await post('/subscribe', { channel: 'showcall-test03', subscription: real.sub });
+  const rot = { ...real.sub, endpoint: 'https://fcm.googleapis.com/fcm/send/aaa-rotated' };
+  const rr = await (await post('/subscribe', { channel: 'showcall-test02', subscription: rot, oldEndpoint: real.sub.endpoint })).json();
+  const l2 = await store.list('showcall-test02');
+  ok('rotated subscription replaces the old one', rr.replaced === true && rr.count === 1 && l2.length === 1 && l2[0].endpoint === rot.endpoint, JSON.stringify(rr));
+  ok('rotation leaves other channels alone', (await store.list('showcall-test03')).length === 1);
+  const same = await (await post('/subscribe', { channel: 'showcall-test02', subscription: rot, oldEndpoint: rot.endpoint })).json();
+  ok('re-register with the same address keeps the phone', same.replaced === false && (await store.list('showcall-test02')).length === 1);
+
+  // Per-channel send limit
+  let clock = 1e9;
+  const h2 = sv.createHandler({ vapid, sendKey, store, fetchImpl: fakeFetch, sendLimit: 3, now: () => clock });
+  const post2 = (body, auth) => h2(new Request('https://push.test/send', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body) }));
+  for (let i = 0; i < 5; i++) await post2({ channel: 'showcall-test02', title: 'x' }, 'z'.repeat(32));
+  const codes = [];
+  for (let i = 0; i < 4; i++) codes.push((await post2({ channel: 'showcall-test02', title: 'Cue ' + i }, sendKey)).status);
+  ok('wrong-key sends do not use up the limit; 3 sends go', codes.slice(0, 3).every(c => c === 200), codes.join(','));
+  clock += 20000;
+  const lim = await post2({ channel: 'showcall-test02', title: 'Cue 4' }, sendKey);
+  ok('4th send in a minute gets 429 with Retry-After', codes[3] === 429 && lim.status === 429 && lim.headers.get('Retry-After') === '40', lim.headers.get('Retry-After'));
+  ok('limit is per channel', (await post2({ channel: 'showcall-test03', title: 'x' }, sendKey)).status === 200);
+  clock += 40001;
+  ok('sends allowed again after the window', (await post2({ channel: 'showcall-test02', title: 'x' }, sendKey)).status === 200);
+  ok('Retry-After is readable by the app (CORS)', /Retry-After/.test(lim.headers.get('Access-Control-Expose-Headers') || ''));
+
   // 3. End to end: real node.mjs process + fake push service + the app in Chromium
   const phone = newPhone('crew1');
   const got = [];
   fake = http.createServer((req, res) => {
     const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => {
-      try { got.push({ vapid: verifyVapid(req.headers.authorization, `http://localhost:${FAKE_PORT}`), text: decrypt(Buffer.concat(chunks), phone.ua, phone.auth), urgency: req.headers.urgency }); }
+      try { got.push({ path: req.url, vapid: verifyVapid(req.headers.authorization, `http://localhost:${FAKE_PORT}`), text: decrypt(Buffer.concat(chunks), phone.ua, phone.auth), urgency: req.headers.urgency }); }
       catch (e) { got.push({ error: String(e) }); }
       res.writeHead(201); res.end();
     });
@@ -103,7 +130,7 @@ function newPhone(id) {
   const SEND = 'manager-send-key-for-tests-only';
   const storeFile = path.join(require('os').tmpdir(), 'showcall-push-test-' + process.pid + '.json');
   srv = spawn(process.execPath, [path.join(__dirname, '..', 'push-server', 'node.mjs')], {
-    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
+    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, SEND_LIMIT: '2', STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
     stdio: 'inherit',
   });
   await new Promise(r => setTimeout(r, 600));
@@ -120,7 +147,7 @@ function newPhone(id) {
     await ctx.addInitScript(sub => { // stand-in for the browser's push service (headless has none)
       let cur = null;
       PushManager.prototype.getSubscription = async () => cur;
-      PushManager.prototype.subscribe = async opts => { window.__appKeyLen = opts.applicationServerKey.length; cur = { endpoint: sub.endpoint, toJSON: () => sub, unsubscribe: async () => { cur = null; return true; } }; return cur; };
+      PushManager.prototype.subscribe = async opts => { window.__appKeyLen = opts.applicationServerKey.length; const j = { ...sub, endpoint: localStorage.getItem('__ep') || sub.endpoint }; window.__subscribes = (window.__subscribes || 0) + 1; cur = { endpoint: j.endpoint, toJSON: () => j, unsubscribe: async () => { cur = null; return true; } }; return cur; };
     }, phone.sub);
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(String(e)));
@@ -155,12 +182,38 @@ function newPhone(id) {
     const ch = decodeURIComponent(link.split('~')[1]);
     ok('server stored one subscription for the channel' + W, subs[ch] && Object.keys(subs[ch]).length === 1);
     ok('crew alerts card no sideways scroll' + W, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    const readRec = () => p.evaluate(() => new Promise(res => { const o = indexedDB.open('showcall-push', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onsuccess = () => { const g = o.result.transaction('kv').objectStore('kv').get('sub'); g.onsuccess = () => { o.result.close(); res(g.result || null); }; }; }));
+    const rec = await readRec();
+    ok('opt-in kept for the service worker (server, channel, endpoint only)' + W, rec && rec.url === SRV && rec.ch === ch && rec.endpoint === phone.sub.endpoint && Object.keys(rec).length === 3, JSON.stringify(rec));
+    const endpoints = () => Object.keys(JSON.parse(require('fs').readFileSync(storeFile, 'utf8'))[ch] || {});
+
+    // Browser rotates the subscription: the service worker re-registers by itself
+    let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 5000 }).catch(() => null);
+    if (sw) {
+      const swEp = `http://localhost:${FAKE_PORT}/sub/crew1-sw`;
+      const rr = await sw.evaluate(async s => { try { return await self.renewPush(null, { ...s, toJSON: () => s }); } catch (e) { return { ok: false, why: String(e) }; } }, { ...phone.sub, endpoint: swEp });
+      await p.waitForTimeout(200);
+      ok('service worker re-registers a rotated subscription' + W, rr.ok && endpoints().length === 1 && endpoints()[0] === swEp, JSON.stringify(rr) + ' ' + endpoints());
+      ok('app learns the new address from the service worker' + W, await p.evaluate(e => JSON.parse(localStorage.getItem('em-v2-crew-watch')).wpSub.endpoint === e, swEp));
+      ok('service worker record updated' + W, (await readRec()).endpoint === swEp);
+    } else ok('service worker available for rotation test' + W, false);
+
+    // Browser rotated while closed: the app re-registers when it opens
+    const rotEp = `http://localhost:${FAKE_PORT}/sub/crew1-rot`;
+    await p.evaluate(e => localStorage.setItem('__ep', e), rotEp);
+    await p.reload(); await p.waitForTimeout(700);
+    ok('app re-registers a rotated subscription on open' + W, endpoints().length === 1 && endpoints()[0] === rotEp, endpoints().join(','));
+    ok('app state and record follow the new address' + W, await p.evaluate(e => JSON.parse(localStorage.getItem('em-v2-crew-watch')).wpSub.endpoint === e, rotEp) && (await readRec()).endpoint === rotEp);
+    await p.reload(); await p.waitForTimeout(500);
+    ok('no re-register when nothing changed' + W, endpoints().length === 1 && await p.evaluate(() => window.__subscribes === 1));
+    await p.evaluate(() => localStorage.removeItem('__ep'));
 
     // Manager sends a test push
     got.length = 0;
     await p.click('[data-lay=manager]'); await p.selectOption('#me', 'Avery'); await p.waitForTimeout(100);
     await p.click('[data-act=push-test]'); await p.waitForTimeout(800);
     ok('test push arrives at the push service, signed' + W, got.length === 1 && got[0].vapid, JSON.stringify(got));
+    ok('push goes to the renewed address' + W, got[0] && got[0].path === '/sub/crew1-rot', got[0] && got[0].path);
     const m = got[0] && got[0].text ? JSON.parse(got[0].text) : {};
     ok('test push decrypts to the test message' + W, m.title === 'Showcall test' && /push works/.test(m.body) && m.sev === 'go', JSON.stringify(m));
     ok('manager log shows sent to 1 phone' + W, await p.locator('text=Sent to 1 phone').count());
@@ -172,6 +225,13 @@ function newPhone(id) {
     ok('wrong send key is reported, nothing sent' + W, got.length === 0 && await p.locator('text=send key not accepted').count());
     await p.fill('[data-wpkey]', SEND);
 
+    // Send limit (SEND_LIMIT=2 on this server): second send goes, third is held back and explained
+    got.length = 0;
+    await p.click('[data-act=push-test]'); await p.waitForTimeout(500);
+    await p.click('[data-act=push-test]'); await p.waitForTimeout(500);
+    ok('send limit: one more goes, then held back' + W, got.length === 1, String(got.length));
+    ok('manager sees "too many sends, try again in N s"' + W, await p.locator('text=/too many sends, try again in \\d+ s/').count());
+
     // Reset demo keeps push settings
     const resetBtn = p.locator('[data-act=reset]');
     if (await resetBtn.count()) { p.once('dialog', d => d.accept()); await resetBtn.first().click(); await p.waitForTimeout(200);
@@ -182,6 +242,7 @@ function newPhone(id) {
     await p.click('[data-act=wp-unsub]'); await p.waitForTimeout(400);
     const after = JSON.parse(require('fs').readFileSync(storeFile, 'utf8'));
     ok('crew opt-out removes the subscription' + W, Object.keys(after[ch] || {}).length === 0 && await p.locator('[data-act=wp-sub]').count());
+    ok('opt-out clears the service worker record' + W, (await readRec()) === null);
     ok('no page errors' + W, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

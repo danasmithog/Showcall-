@@ -10,13 +10,15 @@ class KVStore { // one KV key per channel holding { endpoint: subscription }
   async remove(ch, endpoint) { const d = await this.get(ch); if (!d[endpoint]) return false; delete d[endpoint]; await this.kv.put('ch:' + ch, JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 45 }); return true; }
 }
 
+let handle = null; // made once per isolate so the per-channel send limit carries across requests
 export default {
   async fetch(request, env) {
-    const handle = createHandler({
+    handle = handle || createHandler({
       vapid: { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT },
       sendKey: env.SEND_KEY,
       allowOrigin: env.ALLOW_ORIGIN,
       store: new KVStore(env.SUBS),
+      sendLimit: env.SEND_LIMIT,
     });
     return handle(request);
   },

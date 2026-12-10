@@ -4,7 +4,8 @@
 // Endpoints
 //   GET  /health              -> { ok: true }
 //   GET  /vapid-public-key    -> { key }            the app needs this to subscribe a phone
-//   POST /subscribe           { channel, subscription }   a crew phone opts in (from the app, by the person's own tap)
+//   POST /subscribe           { channel, subscription, oldEndpoint? }   a crew phone opts in (from the app, by the person's
+//                             own tap), or re-registers after its browser rotated the subscription (oldEndpoint is dropped)
 //   POST /unsubscribe         { channel, endpoint }       a crew phone opts out
 //   POST /send                { channel, title, body, sev, id }   manager only: needs "Authorization: Bearer <SEND_KEY>"
 //
@@ -13,6 +14,8 @@
 //   - Door, parking and ice codes and phone numbers are stripped again on the server, as the app already does.
 //   - It stores only push subscriptions (an endpoint URL and two keys per phone) by channel. No names, no location.
 //   - It only posts to known browser push services, never to an arbitrary URL.
+//   - Each channel may /send at most SEND_LIMIT times a minute (default 30), so a leaked send key or a stuck button
+//     can't flood crew phones. Only accepted sends count, so a wrong key can't use up the manager's allowance.
 
 import { sendPush } from './webpush.mjs';
 
@@ -50,11 +53,24 @@ function sameKey(a, b) { // constant-time compare for the send key
 }
 
 /**
- * config: { vapid: { publicKey, privateKey, subject }, sendKey, allowOrigin, store, fetchImpl?, extraPushHosts? }
- * extraPushHosts is for local tests only (a fake push service on localhost).
+ * config: { vapid: { publicKey, privateKey, subject }, sendKey, allowOrigin, store, fetchImpl?, extraPushHosts?,
+ *           sendLimit?, sendWindowMs?, now? }
+ * extraPushHosts is for local tests only (a fake push service on localhost). now() is for tests (defaults to Date.now).
+ * Create the handler once per process (or Worker isolate) so the rate limit carries across requests.
  */
 export function createHandler(config) {
   const { vapid, sendKey, store } = config;
+  const sendLimit = Math.max(1, Number(config.sendLimit) || 30);
+  const sendWindow = Math.max(1000, Number(config.sendWindowMs) || 60000);
+  const now = config.now || Date.now;
+  const sends = new Map(); // channel -> times of accepted sends in the current window
+  function rateCheck(ch) { // returns seconds to wait, or 0 when this send may go (and records it)
+    const t = now(), recent = (sends.get(ch) || []).filter(x => t - x < sendWindow);
+    if (recent.length >= sendLimit) { sends.set(ch, recent); return Math.max(1, Math.ceil((recent[0] + sendWindow - t) / 1000)); }
+    recent.push(t); sends.set(ch, recent);
+    if (sends.size > 5000) for (const [k, v] of sends) if (!v.length || t - v[v.length - 1] >= sendWindow) sends.delete(k);
+    return 0;
+  }
   const origins = String(config.allowOrigin || 'https://danasmithog.github.io').split(',').map(s => s.trim());
   const extra = config.extraPushHosts || [];
 
@@ -64,6 +80,7 @@ export function createHandler(config) {
       'Access-Control-Allow-Origin': origins.includes(origin) ? origin : origins[0],
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Expose-Headers': 'Retry-After',
       'Access-Control-Max-Age': '600',
       Vary: 'Origin',
     };
@@ -89,8 +106,12 @@ export function createHandler(config) {
       if (!validEndpoint(s.endpoint, extra) || !s.keys || !s.keys.p256dh || !s.keys.auth) return json({ error: 'not a browser push subscription' }, 400);
       const current = await store.list(ch);
       if (!current.some(x => x.endpoint === s.endpoint) && current.length >= MAX_PER_CHANNEL) return json({ error: 'channel is full' }, 429);
-      const n = await store.put(ch, { endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } });
-      return json({ ok: true, count: n }, 201);
+      let n = await store.put(ch, { endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } });
+      // Browser rotated this phone's subscription: drop the old address so the phone isn't counted twice.
+      const old = String(data.oldEndpoint || '');
+      const replaced = !!old && old !== s.endpoint && await store.remove(ch, old);
+      if (replaced) n = (await store.list(ch)).length;
+      return json({ ok: true, count: n, replaced }, 201);
     }
     if (path === '/unsubscribe') {
       return json({ ok: true, removed: await store.remove(ch, String(data.endpoint || '')) });
@@ -98,6 +119,8 @@ export function createHandler(config) {
     if (path === '/send') {
       const auth = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       if (!sameKey(auth, sendKey)) return json({ error: 'manager send key needed' }, 401);
+      const wait = rateCheck(ch);
+      if (wait) return new Response(JSON.stringify({ error: 'too many sends', retryAfter: wait }), { status: 429, headers: { ...cors, 'Content-Type': 'application/json', 'Retry-After': String(wait) } });
       const sev = ['stop', 'warn', 'go'].includes(data.sev) ? data.sev : 'warn';
       const payload = {
         title: pushSafe(data.title).slice(0, 120) || 'Showcall',

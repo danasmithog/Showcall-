@@ -31,9 +31,9 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 | --- | --- | --- |
 | `GET /health` | | anyone |
 | `GET /vapid-public-key` | | the app, to subscribe |
-| `POST /subscribe` | `{ channel, subscription }` | a crew phone, after the person taps |
+| `POST /subscribe` | `{ channel, subscription, oldEndpoint? }` | a crew phone, after the person taps; also when its browser rotates the subscription (the old address is removed) |
 | `POST /unsubscribe` | `{ channel, endpoint }` | a crew phone |
-| `POST /send` | `{ channel, title, body, sev, id }` + `Authorization: Bearer <SEND_KEY>` | the event manager's app only |
+| `POST /send` | `{ channel, title, body, sev, id }` + `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Answers `429` with `Retry-After` past the send limit |
 
 ## Rules it keeps
 
@@ -42,6 +42,11 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 - Stores only push subscriptions (an endpoint URL and two keys per phone) by channel. No names, no location.
 - Posts only to known browser push services (Google, Mozilla, Apple, Microsoft), never to any other address.
 - Removes a phone's subscription when its push service says it has expired (404/410).
+- Keeps a phone signed up when its browser rotates the push subscription: the service worker re-registers the new
+  address with the server by itself (`pushsubscriptionchange`), and the app checks again each time it opens. This only
+  renews the person's own earlier opt-in; turning alerts off stops it.
+- Limits each channel to `SEND_LIMIT` sends a minute (default 30). Only accepted sends count. On Cloudflare Workers the
+  count is kept per isolate, so treat it as a guard against floods rather than an exact quota.
 - Answers browsers only from `ALLOW_ORIGIN` (default `https://danasmithog.github.io`).
 
 ## Settings (environment variables / host secrets)
@@ -53,6 +58,7 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 | `VAPID_SUBJECT` | `mailto:` a contact email for your company |
 | `SEND_KEY` | from `keys.mjs`. **Secret.** Give it only to event managers. |
 | `ALLOW_ORIGIN` | the site the app is served from (comma-separated if more than one) |
+| `SEND_LIMIT` | optional: sends allowed per channel per minute (default 30) |
 | `PORT`, `STORE_FILE` | Node only: port (default 8787) and subscriptions file (default `subscriptions.json`) |
 
 ## Choosing a host (Dana)
