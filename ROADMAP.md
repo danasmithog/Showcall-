@@ -16,7 +16,6 @@ Items marked **(Dana)** need Dana to do something, such as create an account, ap
 
 ## Waiting on Dana
 - Pick a host for the push server in `push-server/` (a Node host, or Cloudflare Workers with KV; see its README). Then run `node push-server/keys.mjs` once on your own computer, put the printed values in the host's secret settings, and enter the address and send key in Manager view › Live push. FCM/Apple push itself is free and needs no account.
-- Turn on GitHub Pages: Settings › Pages › main / root.
 - Pick a backend host for shared logins (Supabase, Firebase or similar). Each needs Dana's account. This is now the one thing that makes event codes work across phones: `store.js` is ready for it.
 - Daily Research reports end with three suggestions each (24 open now, listed in Next up item 2; the 12-07 "human decides" rule and the 12-05 locator opt-in both touch workplace-monitoring and automated-decision laws with a Jan 1, 2027 date, so worth a look first). Reply yes on any (a comment on the report works) and the build task will pick it up.
 - Check the new proposal settings with your real company name and logo on your own device (they stay in your browser, never in the repo).
@@ -26,6 +25,7 @@ Items marked **(Dana)** need Dana to do something, such as create an account, ap
 - Security (12-07 research): make sure crew phones and laptops run Chrome 157.0.8103.50 or later (an actively exploited Chrome flaw). Nothing to change in Showcall's own code.
 
 ## Done
+- 2026-12-11: GitHub Pages confirmed live at https://danasmithog.github.io/Showcall-/ (serving the 12-11 build); removed from Waiting on Dana.
 - 2026-12-11: Push server new-phone limit: each channel takes at most `SUBSCRIBE_LIMIT` new phones per 10 minutes (default 60) and `MAX_PHONES` in all (default 500), so someone who learns a channel name can't fill it with fake phones. Phones already signed up and phones renewing after a browser rotation never count as new (a made-up old address doesn't skip the limit). Over the limit the crew member sees "Lots of phones are signing up for this event right now. Try again in N min."
 - 2026-12-11: Read-only `GET /count` on the push server (send key required; returns only the count and the cap). Manager view › Showcall push server has a "Phones signed up" row with a Check button: checked only on tap, sends nothing, says so when the key is wrong.
 - 2026-12-11: Owner portal phone-width fixes found by a full 390 px sweep: KPI source tags ("Needs Nowsta + accounting") wrap instead of pushing the opening page sideways, status pills in the AI tool scout rows keep their size, and the "How a find is scored" table scrolls in its own box.
