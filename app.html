@@ -332,6 +332,7 @@ async function wpSubscribe(){const J=S.wpJoin;if(!J)return;
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(key)});
   const sj=sub.toJSON?sub.toJSON():sub;
   const r=await fetch(J.url+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:J.ch,subscription:sj})});
+  if(r.status===429){const w=parseInt(r.headers.get('Retry-After'),10);S.wpMsg=w?'Lots of phones are signing up for this event right now. Try again in '+Math.max(1,Math.ceil(w/60))+' min.':'This event has as many phones signed up as the push server allows. Ask your manager.';return}
   if(!r.ok)throw new Error('sub '+r.status);
   S.wpSub={url:J.url,ch:J.ch,endpoint:sj.endpoint};await wpKeep(S.wpSub);S.wpMsg='Background alerts on. Cues reach this phone and a paired watch even when Showcall is closed.'}
  catch(e){S.wpMsg='Couldn\'t reach the push server. Check your signal and try again.'}}
@@ -356,6 +357,15 @@ async function wpRecheck(){const W=S.wpSub;if(!W||!('serviceWorker' in navigator
   const r=await fetch(W.url+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:W.ch,subscription:sj,oldEndpoint:W.endpoint})});
   if(!r.ok)return;S.wpSub={...W,endpoint:sj.endpoint};await wpKeep(S.wpSub);S.wpMsg='Background alerts renewed on this phone.';save();render()}catch(e){}}
 setTimeout(wpRecheck,0);
+/* Read-only phone count for the manager (push server /count, needs the send key). Checked only on tap; kept in memory. */
+let wpCount=null;
+async function wpCheckCount(){const ch=pushTopic();wpCount={busy:true,ch};render();
+ try{const r=await fetch(wpUrl(S.push.wp.url)+'/count?channel='+encodeURIComponent(ch),{headers:{'Authorization':'Bearer '+S.push.wp.key}});
+  if(r.ok){const j=await r.json();wpCount={ch,n:j.count|0,max:j.max|0,at:S.clock}}else wpCount={ch,err:r.status===401?'Send key not accepted.':'Push server answered HTTP '+r.status+'.'}}
+ catch(e){wpCount={ch,err:'Couldn\'t reach the push server.'}}
+ render()}
+function wpCountLine(){const C=wpCount&&wpCount.ch===pushTopic()?wpCount:null;
+ return `<div class="row"><div><h3>Phones signed up</h3><small role="status">${!C?'Not checked yet':C.busy?'Checking…':C.err?esc(C.err):C.n+' phone'+(C.n===1?'':'s')+' on this channel'+(C.max&&C.n>=C.max*0.9?' (near the limit of '+C.max+')':'')+' · checked '+fmt(C.at)}</small></div><button class="sm" data-act="wp-count"${C&&C.busy?' disabled':''}>Check</button></div>`}
 function pushCard(){const P=S.push,t=pushTopic(),srv=P.server.replace(/^https?:\/\//,'').replace(/\/$/,'');
  return `<div class="card"><div class="ph"><h2>Live push to phones &amp; watches</h2><span class="st ${P.on?'work':'proto'}">${P.on?'On':'Off'}</span></div>
  <p class="note" style="margin:0">Real push notifications, even when the app is closed or the phone is locked. Crew install the free <b>ntfy</b> app once and subscribe to this event's channel. Wear OS watches mirror it automatically; AsteroidOS watches through AsteroidOS Sync or Gadgetbridge.</p>
@@ -368,7 +378,7 @@ function pushCard(){const P=S.push,t=pushTopic(),srv=P.server.replace(/^https?:\
   <p class="note">Standard web push: crew get alerts without installing ntfy. Needs the Showcall push server running on a host your company picks (setup in <code>push-server/README.md</code>). Both routes can run together.</p>
   <label class="note" style="display:grid;gap:4px">Server address<input data-wpsrv value="${esc(P.wp.url)}" placeholder="https://push.example.com" aria-label="Showcall push server address" inputmode="url" autocomplete="off"></label>
   <label class="note" style="display:grid;gap:4px">Send key (stays on this phone)<input data-wpkey type="password" value="${esc(P.wp.key)}" aria-label="Push server send key" autocomplete="off"></label>
-  ${wpReady()?`<p class="note">"Share join link" now includes a link that lets each person turn on background alerts with one tap.</p>`:''}
+  ${wpReady()?`<p class="note">"Share join link" now includes a link that lets each person turn on background alerts with one tap.</p>${wpCountLine()}`:''}
  </details>
  ${P.log.length?`<div>${P.log.slice(0,5).map(l=>`<div class="row"><small>${fmt(l.at)} · ${esc(l.title)}</small><span class="st ${l.ok?'work':l.ok===false?'warn':'proto'}">${l.ok?(l.sent!=null?'Sent to '+l.sent+' phone'+(l.sent===1?'':'s'):'Delivered to server'):l.ok===false?esc(l.err||'Failed'):'Sending'}</span></div>`).join('')}</div>`:''}
  <p class="note">Only the event manager can send. Door, parking and ice codes, phone numbers and guest details are stripped before anything leaves this phone.</p></div>`}
@@ -916,6 +926,7 @@ document.addEventListener('click',e=>{
  if(d.act==='push-copytopic'){shareText('Showcall channel',pushTopic()).then(()=>render());return}
  if(d.act==='push-newtopic'){S.push.topic='';pushTopic();S.toast='New channel made. Crew need to subscribe again.';save();render();return}
  if(d.act==='push-kind'){S.push[d.k]=!S.push[d.k];save();render();return}
+ if(d.act==='wp-count'){if(wpReady())wpCheckCount();return}
  if(d.act==='push-test'){if(!S.push.on){S.toast='Turn push on first.';render();return}pushOut('cues','Showcall test','If you see this on your phone and watch, push works.','go').then(ok=>{S.toast=ok?'Test sent. Check a subscribed phone.':'Could not reach the push server.';render()});return}
  if(d.act==='push-share'){const t=pushTopic(),srv=S.push.server.replace(/\/$/,'');const parts=[];
   if(wpReady())parts.push(`Open this link on your phone and tap "Turn on background alerts":\n${joinLink()}`);

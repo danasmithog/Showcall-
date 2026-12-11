@@ -19,6 +19,8 @@ export default {
       allowOrigin: env.ALLOW_ORIGIN,
       store: new KVStore(env.SUBS),
       sendLimit: env.SEND_LIMIT,
+      subscribeLimit: env.SUBSCRIBE_LIMIT,
+      maxPhones: env.MAX_PHONES,
     });
     return handle(request);
   },

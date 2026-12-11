@@ -34,6 +34,7 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 | `POST /subscribe` | `{ channel, subscription, oldEndpoint? }` | a crew phone, after the person taps; also when its browser rotates the subscription (the old address is removed) |
 | `POST /unsubscribe` | `{ channel, endpoint }` | a crew phone |
 | `POST /send` | `{ channel, title, body, sev, id }` + `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Answers `429` with `Retry-After` past the send limit |
+| `GET /count?channel=…` | `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Read-only: `{ count, max }`, how many phones are signed up |
 
 ## Rules it keeps
 
@@ -47,6 +48,12 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
   renews the person's own earlier opt-in; turning alerts off stops it.
 - Limits each channel to `SEND_LIMIT` sends a minute (default 30). Only accepted sends count. On Cloudflare Workers the
   count is kept per isolate, so treat it as a guard against floods rather than an exact quota.
+- Limits each channel to `SUBSCRIBE_LIMIT` new phones per 10 minutes (default 60) and `MAX_PHONES` in all (default
+  500), so someone who learns a channel name can't fill it with fake phones. Past either, `/subscribe` answers `429`
+  (with `Retry-After` for the 10-minute limit). A phone already signed up, or one renewing after its browser rotated
+  the subscription, never counts as new. Same per-isolate note as above on Cloudflare Workers.
+- Phone counts are only shown to the event manager (`/count` needs the send key) and never include anything about the
+  phones themselves.
 - Answers browsers only from `ALLOW_ORIGIN` (default `https://danasmithog.github.io`).
 
 ## Settings (environment variables / host secrets)
@@ -59,6 +66,8 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 | `SEND_KEY` | from `keys.mjs`. **Secret.** Give it only to event managers. |
 | `ALLOW_ORIGIN` | the site the app is served from (comma-separated if more than one) |
 | `SEND_LIMIT` | optional: sends allowed per channel per minute (default 30) |
+| `SUBSCRIBE_LIMIT` | optional: new phones allowed per channel per 10 minutes (default 60) |
+| `MAX_PHONES` | optional: most phones one channel can hold (default 500) |
 | `PORT`, `STORE_FILE` | Node only: port (default 8787) and subscriptions file (default `subscriptions.json`) |
 
 ## Choosing a host (Dana)

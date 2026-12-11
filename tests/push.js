@@ -116,6 +116,41 @@ function newPhone(id) {
   ok('sends allowed again after the window', (await post2({ channel: 'showcall-test02', title: 'x' }, sendKey)).status === 200);
   ok('Retry-After is readable by the app (CORS)', /Retry-After/.test(lim.headers.get('Access-Control-Expose-Headers') || ''));
 
+  // Per-channel new-phone limit on /subscribe, and the phone cap
+  clock = 2e9;
+  const st3 = new sv.MemoryStore();
+  const h3 = sv.createHandler({ vapid, sendKey, store: st3, fetchImpl: fakeFetch, subscribeLimit: 3, maxPhones: 5, now: () => clock });
+  const sub3 = (ch, id, oldEndpoint) => h3(new Request('https://push.test/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: ch, subscription: { ...real.sub, endpoint: 'https://fcm.googleapis.com/fcm/send/' + id }, ...(oldEndpoint ? { oldEndpoint: 'https://fcm.googleapis.com/fcm/send/' + oldEndpoint } : {}) }) }));
+  const jc = [];
+  for (let i = 0; i < 4; i++) jc.push((await sub3('showcall-join01', 'p' + i)).status);
+  ok('3 new phones go, 4th in the window gets 429', jc.join(',') === '201,201,201,429', jc.join(','));
+  clock += 60000;
+  const jl = await sub3('showcall-join01', 'p9');
+  ok('new-phone 429 carries Retry-After (time left in 10 min)', jl.status === 429 && jl.headers.get('Retry-After') === '540', jl.headers.get('Retry-After'));
+  ok('a phone already signed up can re-register past the limit', (await sub3('showcall-join01', 'p0')).status === 201);
+  const rot3 = await sub3('showcall-join01', 'p1-new', 'p1');
+  ok('a rotated phone renews past the limit and is not counted twice', rot3.status === 201 && (await rot3.json()).replaced === true && (await st3.list('showcall-join01')).length === 3);
+  ok('a made-up old address does not skip the limit', (await sub3('showcall-join01', 'p8', 'never-there')).status === 429);
+  ok('new-phone limit is per channel', (await sub3('showcall-join02', 'q0')).status === 201);
+  ok('nothing stored for refused phones', (await st3.list('showcall-join01')).length === 3);
+  clock += 540001;
+  ok('new phones allowed again after the window', (await sub3('showcall-join01', 'p4')).status === 201 && (await sub3('showcall-join01', 'p5')).status === 201);
+  const full = await sub3('showcall-join01', 'p6');
+  ok('channel cap (MAX_PHONES) refuses a 6th phone', full.status === 429 && (await full.json()).error === 'channel is full' && (await st3.list('showcall-join01')).length === 5);
+  ok('a phone on a full channel can still renew', (await sub3('showcall-join01', 'p5-new', 'p5')).status === 201 && (await st3.list('showcall-join01')).length === 5);
+
+  // Read-only phone count for the manager
+  const cnt = (ch, auth, method = 'GET') => h3(new Request('https://push.test/count?channel=' + ch, { method, headers: { Origin: 'https://danasmithog.github.io', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) } }));
+  ok('count without the send key is refused', (await cnt('showcall-join01')).status === 401);
+  ok('count with a wrong key is refused', (await cnt('showcall-join01', 'z'.repeat(32))).status === 401);
+  const cj = await (await cnt('showcall-join01', sendKey)).json();
+  ok('count with the send key gives phones and the cap only', cj.count === 5 && cj.max === 5 && Object.keys(cj).length === 2, JSON.stringify(cj));
+  ok('count rejects a bad channel name', (await cnt('ab', sendKey)).status === 400);
+  ok('count of an unknown channel is 0', (await (await cnt('showcall-nobody1', sendKey)).json()).count === 0);
+  const before = (await st3.list('showcall-join01')).length, sentBefore = sent.length; await cnt('showcall-join01', sendKey);
+  ok('count changes nothing', (await st3.list('showcall-join01')).length === before && sent.length === sentBefore);
+  ok('CORS lets the app send the key to /count', /Authorization/.test((await h3(new Request('https://push.test/count', { method: 'OPTIONS', headers: { Origin: 'https://danasmithog.github.io' } }))).headers.get('Access-Control-Allow-Headers')));
+
   // 3. End to end: real node.mjs process + fake push service + the app in Chromium
   const phone = newPhone('crew1');
   const got = [];
@@ -130,7 +165,7 @@ function newPhone(id) {
   const SEND = 'manager-send-key-for-tests-only';
   const storeFile = path.join(require('os').tmpdir(), 'showcall-push-test-' + process.pid + '.json');
   srv = spawn(process.execPath, [path.join(__dirname, '..', 'push-server', 'node.mjs')], {
-    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, SEND_LIMIT: '2', STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
+    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, SEND_LIMIT: '2', SUBSCRIBE_LIMIT: '1', STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
     stdio: 'inherit',
   });
   await new Promise(r => setTimeout(r, 600));
@@ -218,11 +253,22 @@ function newPhone(id) {
     ok('test push decrypts to the test message' + W, m.title === 'Showcall test' && /push works/.test(m.body) && m.sev === 'go', JSON.stringify(m));
     ok('manager log shows sent to 1 phone' + W, await p.locator('text=Sent to 1 phone').count());
 
+    // Manager checks how many phones are signed up (read-only)
+    await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; });
+    ok('phone count not checked until asked' + W, await p.locator('text=Not checked yet').count());
+    got.length = 0;
+    await p.click('[data-act=wp-count]'); await p.waitForTimeout(400);
+    ok('manager sees "1 phone on this channel"' + W, await p.locator('text=/1 phone on this channel/').count());
+    ok('checking the count sends nothing' + W, got.length === 0);
+    ok('manager push box no sideways scroll with count' + W, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+
     // Wrong key is reported, nothing sent
     got.length = 0;
     await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; });
     await p.fill('[data-wpkey]', 'wrong-key-wrong-key-wrong'); await p.click('[data-act=push-test]'); await p.waitForTimeout(500);
     ok('wrong send key is reported, nothing sent' + W, got.length === 0 && await p.locator('text=send key not accepted').count());
+    await p.click('[data-act=wp-count]'); await p.waitForTimeout(300);
+    ok('count with a wrong key says the key was not accepted' + W, await p.locator('small[role=status]', { hasText: 'Send key not accepted.' }).count());
     await p.fill('[data-wpkey]', SEND);
 
     // Send limit (SEND_LIMIT=2 on this server): second send goes, third is held back and explained
@@ -243,6 +289,11 @@ function newPhone(id) {
     const after = JSON.parse(require('fs').readFileSync(storeFile, 'utf8'));
     ok('crew opt-out removes the subscription' + W, Object.keys(after[ch] || {}).length === 0 && await p.locator('[data-act=wp-sub]').count());
     ok('opt-out clears the service worker record' + W, (await readRec()) === null);
+
+    // New-phone limit (SUBSCRIBE_LIMIT=1 on this server): rotations above went through; a fresh sign-up now waits
+    await p.click('[data-act=wp-sub]'); await p.waitForTimeout(500);
+    ok('crew past the new-phone limit sees "try again in N min"' + W, /Lots of phones are signing up for this event right now\. Try again in \d+ min\./.test(await p.locator('p[role=status]').innerText()) && await p.locator('[data-act=wp-sub]').count());
+    ok('nothing stored for the held-back phone' + W, endpoints().length === 0);
     ok('no page errors' + W, errors.length === 0, errors.join(' | '));
     await ctx.close();
   }

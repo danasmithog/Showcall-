@@ -18,6 +18,7 @@ const VIEWS = [
   ['planner', 'app.html', async p => p.click('[data-lay=planner]')],
   ['manager', 'app.html', async p => p.click('[data-lay=manager]')],
   ['manager push server box', 'app.html', async p => { await p.click('[data-lay=manager]'); await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; }); }],
+  ['manager push server set, phone count', 'app.html', async p => { await p.click('[data-lay=manager]'); await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; }); await p.fill('[data-wpsrv]', 'https://push.example.com'); await p.fill('[data-wpkey]', 'k'.repeat(32)); await p.click('[data-act=push-newtopic]'); await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; }); }],
   ['crew background alerts opt-in', 'app.html#alerts=' + encodeURIComponent('https://push.example.com') + '~showcall-sample123', async p => { await p.click('[data-tab=watch]'); }],
   ['live (crew)', 'app.html', async p => { await p.click('[data-lay=floor]'); await p.click('[data-tab=shift]'); await p.selectOption('#me', 'Dana'); await p.click('[data-act=live-on]'); }],
   ['live (manager)', 'app.html', async p => { await p.click('[data-lay=planner]'); await p.click('[data-act=live-on]'); }],

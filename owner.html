@@ -40,7 +40,8 @@ main section{display:none;flex-direction:column;gap:14px}main section.on{display
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .kpi .n{font:600 clamp(26px,3vw,34px)/1.05 var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpi small{display:block;color:var(--dim);font-size:13.5px;margin-top:2px}
-.src{display:inline-block;font:600 11px var(--fb);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-top:8px;white-space:nowrap}
+.src{display:inline-block;font:600 11px var(--fb);letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-top:8px;white-space:nowrap;max-width:100%}
+@media(max-width:520px){.src{white-space:normal}}
 .src.real{background:var(--gobg);color:var(--go)}.src.sample{background:var(--infobg);color:var(--info)}.src.need{background:var(--warnbg);color:var(--warn)}.src.stop{background:var(--stopbg);color:var(--stop)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -71,7 +72,7 @@ input,select{font:400 16px var(--fb);color:var(--ink);background:var(--soft);bor
 .tool .feeds{font-size:13px;color:var(--dim)}
 .st{display:inline-block;font:600 11px var(--fb);letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:1px 7px;white-space:nowrap}
 .st.nc{background:var(--soft);color:var(--dim)}.st.req{background:var(--warnbg);color:var(--warn)}.st.on{background:var(--gobg);color:var(--go)}.st.pil{background:var(--gold);color:var(--on)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.row>.st,.row>.src{flex:none}.row>div{min-width:0}.row:first-child{border-top:0}
 .row small,.muted{color:var(--dim);font-size:13.5px}
 .lock{display:grid;place-items:center;text-align:center;gap:4px;min-height:120px;border:1px dashed #5b4516;border-radius:12px;background:#17140c;color:#e8d7aa;padding:14px}
 .lock b{font:600 30px var(--fd);color:var(--ink)}
@@ -381,12 +382,12 @@ a.btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid 
     <h4 style="margin-top:6px">Gaps the scout keeps hunting</h4>
     <div class="chips" id="gaps"></div></div>
   </div>
-  <div class="card"><h3>How a find is scored (0–25)</h3><table><thead><tr><th>Dimension</th><th>0</th><th>3</th><th>5</th></tr></thead><tbody>
+  <div class="card"><h3>How a find is scored (0–25)</h3><div class="scroll"><table><thead><tr><th>Dimension</th><th>0</th><th>3</th><th>5</th></tr></thead><tbody>
    <tr><td>Fit</td><td>No clear function</td><td>Adjacent function</td><td>Fills a function or named gap</td></tr>
    <tr><td>Evidence</td><td>Marketing copy only</td><td>Vendor case studies, named customers</td><td>Independent or trade-press corroboration</td></tr>
    <tr><td>Pricing transparency</td><td>Quote only</td><td>Third-party figures</td><td>Vendor publishes pricing</td></tr>
    <tr><td>Size match</td><td>Venue-side only</td><td>One of our two lenses</td><td>Large-operator and small companies</td></tr>
-   <tr><td>Practitioner buzz</td><td>None</td><td>Vendor-amplified</td><td>Multiple independent reports</td></tr></tbody></table>
+   <tr><td>Practitioner buzz</td><td>None</td><td>Vendor-amplified</td><td>Multiple independent reports</td></tr></tbody></table></div>
    <p class="note">The five sub-scores are always shown — a 20 with no evidence must look different from a 20 with strong evidence.</p></div>
  </section>
 

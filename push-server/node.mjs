@@ -32,6 +32,8 @@ const handle = createHandler({
   store: new FileStore(env.STORE_FILE || 'subscriptions.json'),
   extraPushHosts: env.TEST_PUSH_HOST ? [env.TEST_PUSH_HOST] : [],
   sendLimit: env.SEND_LIMIT,
+  subscribeLimit: env.SUBSCRIBE_LIMIT,
+  maxPhones: env.MAX_PHONES,
 });
 
 const port = Number(env.PORT || 8787);

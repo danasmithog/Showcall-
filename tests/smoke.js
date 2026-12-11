@@ -209,6 +209,12 @@ const state = (p, k) => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'n
     ok('watch face shows' + W, await p.locator('.watch').count());
     ok('watch no sideways scroll' + W, await noSideScroll(p));
 
+    // Owner portal opening page (KPI tags must wrap on a phone)
+    await p.goto(BASE + 'owner.html'); await p.waitForTimeout(300);
+    ok('owner opening page no sideways scroll' + W, await noSideScroll(p));
+    await p.goto(BASE + 'owner.html#ai'); await p.waitForTimeout(300);
+    ok('owner AI section (scoring table) no sideways scroll' + W, await noSideScroll(p));
+
     // Owner portal: quotes + payroll export
     await p.goto(BASE + 'owner.html#quotes'); await p.waitForTimeout(300);
     ok('owner store ok' + W, await p.evaluate(() => !!window.ShowcallStore));
