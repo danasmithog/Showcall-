@@ -8,7 +8,8 @@
 //                             own tap), or re-registers after its browser rotated the subscription (oldEndpoint is dropped)
 //   POST /unsubscribe         { channel, endpoint }       a crew phone opts out
 //   POST /send                { channel, title, body, sev, id }   manager only: needs "Authorization: Bearer <SEND_KEY>"
-//   GET  /count?channel=...   -> { count }          manager only (same send key): how many phones are signed up. Read-only.
+//   GET  /count?channel=...   -> { count, max, sendLimit, subscribeLimit, subscribeWindowMin }
+//                             manager only (same send key): how many phones are signed up and this server's limits. Read-only.
 //
 // Rules this server keeps
 //   - It only sends when the event manager's app calls /send. Nothing is scheduled, repeated or replied to here.
@@ -75,8 +76,10 @@ export function createHandler(config) {
       return 0;
     };
   }
-  const sendCheck = limiter(Math.max(1, Number(config.sendLimit) || 30), Math.max(1000, Number(config.sendWindowMs) || 60000));
-  const joinCheck = limiter(Math.max(1, Number(config.subscribeLimit) || 60), Math.max(1000, Number(config.subscribeWindowMs) || 600000));
+  const sendLimit = Math.max(1, Number(config.sendLimit) || 30), sendWindowMs = Math.max(1000, Number(config.sendWindowMs) || 60000);
+  const subscribeLimit = Math.max(1, Number(config.subscribeLimit) || 60), subscribeWindowMs = Math.max(1000, Number(config.subscribeWindowMs) || 600000);
+  const sendCheck = limiter(sendLimit, sendWindowMs);
+  const joinCheck = limiter(subscribeLimit, subscribeWindowMs);
   const maxPhones = Math.max(1, Number(config.maxPhones) || 500);
   const origins = String(config.allowOrigin || 'https://danasmithog.github.io').split(',').map(s => s.trim());
   const extra = config.extraPushHosts || [];
@@ -103,7 +106,8 @@ export function createHandler(config) {
       const ch = new URL(req.url).searchParams.get('channel') || '';
       if (!CHANNEL.test(ch)) return json({ error: 'channel must be 8-64 letters, digits, - or _' }, 400);
       if (!managerKey()) return json({ error: 'manager send key needed' }, 401);
-      return json({ count: (await store.list(ch)).length, max: maxPhones });
+      return json({ count: (await store.list(ch)).length, max: maxPhones, sendLimit, subscribeLimit,
+        subscribeWindowMin: Math.max(1, Math.round(subscribeWindowMs / 60000)) });
     }
     if (req.method !== 'POST') return json({ error: 'not found' }, 404);
 
@@ -153,7 +157,9 @@ export function createHandler(config) {
       const res = await Promise.all(subs.map(s => sendPush(s, payload, vapid, opts, config.fetchImpl)));
       let removed = 0;
       for (let i = 0; i < subs.length; i++) if (res[i].gone) { await store.remove(ch, subs[i].endpoint); removed++; }
-      return json({ ok: true, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok && !r.gone).length, removed });
+      // phones/max let the manager's app warn when the channel is near full without an extra request.
+      return json({ ok: true, sent: res.filter(r => r.ok).length, failed: res.filter(r => !r.ok && !r.gone).length, removed,
+        phones: subs.length - removed, max: maxPhones });
     }
     return json({ error: 'not found' }, 404);
   };

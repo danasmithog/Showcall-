@@ -33,8 +33,8 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
 | `GET /vapid-public-key` | | the app, to subscribe |
 | `POST /subscribe` | `{ channel, subscription, oldEndpoint? }` | a crew phone, after the person taps; also when its browser rotates the subscription (the old address is removed) |
 | `POST /unsubscribe` | `{ channel, endpoint }` | a crew phone |
-| `POST /send` | `{ channel, title, body, sev, id }` + `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Answers `429` with `Retry-After` past the send limit |
-| `GET /count?channel=…` | `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Read-only: `{ count, max }`, how many phones are signed up |
+| `POST /send` | `{ channel, title, body, sev, id }` + `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Answers `{ sent, failed, removed, phones, max }`, or `429` with `Retry-After` past the send limit |
+| `GET /count?channel=…` | `Authorization: Bearer <SEND_KEY>` | the event manager's app only. Read-only: `{ count, max, sendLimit, subscribeLimit, subscribeWindowMin }`, how many phones are signed up and this server's limits (the app lists them and warns at 80% full) |
 
 ## Rules it keeps
 
@@ -54,6 +54,9 @@ Web Crypto only; it is checked against the RFC 8291 test vector in `tests/push.j
   the subscription, never counts as new. Same per-isolate note as above on Cloudflare Workers.
 - Phone counts are only shown to the event manager (`/count` needs the send key) and never include anything about the
   phones themselves.
+- Big event? At the defaults about 360 new phones an hour can join one channel, up to 500. Share the join link well
+  before doors, or raise `SUBSCRIBE_LIMIT` / `MAX_PHONES` in the host's settings. The manager's push box lists the
+  limits this server uses and shows a warning line once a channel is 80% full.
 - Answers browsers only from `ALLOW_ORIGIN` (default `https://danasmithog.github.io`).
 
 ## Settings (environment variables / host secrets)

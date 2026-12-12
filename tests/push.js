@@ -144,7 +144,12 @@ function newPhone(id) {
   ok('count without the send key is refused', (await cnt('showcall-join01')).status === 401);
   ok('count with a wrong key is refused', (await cnt('showcall-join01', 'z'.repeat(32))).status === 401);
   const cj = await (await cnt('showcall-join01', sendKey)).json();
-  ok('count with the send key gives phones and the cap only', cj.count === 5 && cj.max === 5 && Object.keys(cj).length === 2, JSON.stringify(cj));
+  ok('count with the send key gives phones, the cap and the limits only', cj.count === 5 && cj.max === 5 && cj.sendLimit === 30 && cj.subscribeLimit === 3 && cj.subscribeWindowMin === 10 && Object.keys(cj).length === 5, JSON.stringify(cj));
+  const h4 = sv.createHandler({ vapid, sendKey, store: st3, fetchImpl: fakeFetch, sendLimit: 7, subscribeLimit: 4, subscribeWindowMs: 300000, maxPhones: 9 });
+  const cj4 = await (await h4(new Request('https://push.test/count?channel=showcall-join01', { headers: { Authorization: 'Bearer ' + sendKey } }))).json();
+  ok('count reports this server\'s own limits', cj4.sendLimit === 7 && cj4.subscribeLimit === 4 && cj4.subscribeWindowMin === 5 && cj4.max === 9, JSON.stringify(cj4));
+  const sj4 = await (await h4(new Request('https://push.test/send', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sendKey }, body: JSON.stringify({ channel: 'showcall-join01', title: 'x' }) }))).json();
+  ok('send answer carries the phone count and cap', sj4.phones === 5 && sj4.max === 9, JSON.stringify(sj4));
   ok('count rejects a bad channel name', (await cnt('ab', sendKey)).status === 400);
   ok('count of an unknown channel is 0', (await (await cnt('showcall-nobody1', sendKey)).json()).count === 0);
   const before = (await st3.list('showcall-join01')).length, sentBefore = sent.length; await cnt('showcall-join01', sendKey);
@@ -165,7 +170,7 @@ function newPhone(id) {
   const SEND = 'manager-send-key-for-tests-only';
   const storeFile = path.join(require('os').tmpdir(), 'showcall-push-test-' + process.pid + '.json');
   srv = spawn(process.execPath, [path.join(__dirname, '..', 'push-server', 'node.mjs')], {
-    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, SEND_LIMIT: '2', SUBSCRIBE_LIMIT: '1', STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
+    env: { ...process.env, PORT: String(SRV_PORT), VAPID_PUBLIC_KEY: keys.publicKey, VAPID_PRIVATE_KEY: keys.privateKey, VAPID_SUBJECT: 'mailto:test@example.com', SEND_KEY: SEND, ALLOW_ORIGIN: new URL(BASE).origin, SEND_LIMIT: '2', SUBSCRIBE_LIMIT: '1', MAX_PHONES: '1', STORE_FILE: storeFile, TEST_PUSH_HOST: `localhost:${FAKE_PORT}` },
     stdio: 'inherit',
   });
   await new Promise(r => setTimeout(r, 600));
@@ -252,13 +257,29 @@ function newPhone(id) {
     const m = got[0] && got[0].text ? JSON.parse(got[0].text) : {};
     ok('test push decrypts to the test message' + W, m.title === 'Showcall test' && /push works/.test(m.body) && m.sev === 'go', JSON.stringify(m));
     ok('manager log shows sent to 1 phone' + W, await p.locator('text=Sent to 1 phone').count());
+    ok('full-channel warning shows from the send answer, no extra request' + W, await p.locator('.wpwarn.alert', { hasText: 'Push channel full: 1 of 1 phones' }).count());
 
     // Manager checks how many phones are signed up (read-only)
     await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; });
-    ok('phone count not checked until asked' + W, await p.locator('text=Not checked yet').count());
+    ok('phone count filled in from the send answer' + W, await p.locator('small[role=status]', { hasText: '1 phone on this channel (limit 1)' }).count());
+    ok('limits shown as defaults before a check' + W, await p.locator('.wplim', { hasText: 'Up to 30 sends a minute · 60 new phones per 10 min · 500 phones per channel (defaults' }).count());
     got.length = 0;
     await p.click('[data-act=wp-count]'); await p.waitForTimeout(400);
     ok('manager sees "1 phone on this channel"' + W, await p.locator('text=/1 phone on this channel/').count());
+    ok('limits read from this server after Check' + W, await p.locator('.wplim', { hasText: 'Up to 2 sends a minute · 1 new phone per 10 min · 1 phone per channel' }).count() && !(await p.locator('.wplim', { hasText: 'defaults' }).count()));
+    ok('full warning after Check' + W, await p.locator('.wpwarn.alert', { hasText: '1 of 1 phones' }).count());
+    // Near-full and below: a stand-in /count answer (only in this test) with a bigger cap
+    const fakeCount = n => p.route(SRV + '/count*', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ count: n, max: 50, sendLimit: 30, subscribeLimit: 60, subscribeWindowMin: 10 }) }));
+    const recount = async n => { await p.unroute(SRV + '/count*'); await fakeCount(n); await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; }); await p.click('[data-act=wp-count]'); await p.waitForTimeout(250); };
+    await recount(40);
+    ok('near-full warning at 80%' + W, await p.locator('.wpwarn:not(.alert)', { hasText: 'Push channel nearly full: 40 of 50 phones' }).count());
+    await recount(39);
+    ok('no warning below 80%' + W, !(await p.locator('.wpwarn').count()));
+    await recount(50);
+    await p.evaluate(() => { const d = document.querySelector('.wpbox'); if (d) d.open = true; });
+    ok('full warning at the cap; push card has no sideways scroll' + W, await p.locator('.wpwarn.alert').count() && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await p.unroute(SRV + '/count*');
+    await p.screenshot({ path: require('os').tmpdir() + '/showcall-pushwarn-' + width + '.png', fullPage: false }).catch(() => {});
     ok('checking the count sends nothing' + W, got.length === 0);
     ok('manager push box no sideways scroll with count' + W, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 

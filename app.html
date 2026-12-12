@@ -94,6 +94,8 @@ textarea{min-height:60px;resize:vertical}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--line);margin-left:4px}.dot.ok{background:var(--go)}
 .verb{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#0f1013;border:1px dashed #5b4a24;border-radius:6px;padding:6px 8px}
 .alert{padding:10px 12px;border-radius:10px;background:var(--stopbg);border:1px solid #7a2c23;color:#ffd9d4}
+.wpwarn{margin:0;padding:8px 12px;border-radius:10px;background:var(--warnbg);border:1px solid #5b4516;color:#ffe2a6;overflow-wrap:anywhere}.wpwarn.alert{background:var(--stopbg);border-color:#7a2c23;color:#ffd9d4}
+.wplim small{display:block;overflow-wrap:anywhere}.wplim small+small{margin-top:4px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))}
 nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 nav.tabs button{border:0;background:none;color:var(--dim);font:500 13.5px var(--fd);padding:0 2px;min-height:50px;position:relative}
@@ -311,7 +313,7 @@ async function pushOut(kind,title,body,sev){
  const errs=[];
  if(S.push.server){try{const r=await fetch(S.push.server.replace(/\/$/,''),{method:'POST',body:JSON.stringify(msg)});if(!r.ok)errs.push('ntfy HTTP '+r.status)}catch(e){errs.push('ntfy offline or blocked')}}
  if(wpReady()){try{const r=await fetch(wpUrl(S.push.wp.url)+'/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.push.wp.key},body:JSON.stringify({channel:msg.topic,title:msg.title,body:msg.message,sev,id:String(Date.now().toString(36))})});
-  if(r.ok){const j=await r.json().catch(()=>({}));entry.sent=j.sent|0}else errs.push(r.status===401?'push server: send key not accepted':r.status===429?'push server: too many sends, try again in '+(parseInt(r.headers.get('Retry-After'),10)||60)+' s':'push server HTTP '+r.status)}catch(e){errs.push('push server offline or blocked')}}
+  if(r.ok){const j=await r.json().catch(()=>({}));entry.sent=j.sent|0;if(j.max)wpCount={...(wpCount&&wpCount.ch===msg.topic?wpCount:{}),ch:msg.topic,n:j.phones|0,max:j.max|0,at:S.clock,busy:false,err:''}}else errs.push(r.status===401?'push server: send key not accepted':r.status===429?'push server: too many sends, try again in '+(parseInt(r.headers.get('Retry-After'),10)||60)+' s':'push server HTTP '+r.status)}catch(e){errs.push('push server offline or blocked')}}
  entry.ok=!errs.length;entry.err=errs.join('; ');
  save();if(S.lay==='manager')render();return entry.ok}
 /* Showcall push server (push-server/ in the repo): standard Web Push, so crew get alerts with no extra app.
@@ -361,14 +363,28 @@ setTimeout(wpRecheck,0);
 let wpCount=null;
 async function wpCheckCount(){const ch=pushTopic();wpCount={busy:true,ch};render();
  try{const r=await fetch(wpUrl(S.push.wp.url)+'/count?channel='+encodeURIComponent(ch),{headers:{'Authorization':'Bearer '+S.push.wp.key}});
-  if(r.ok){const j=await r.json();wpCount={ch,n:j.count|0,max:j.max|0,at:S.clock}}else wpCount={ch,err:r.status===401?'Send key not accepted.':'Push server answered HTTP '+r.status+'.'}}
+  if(r.ok){const j=await r.json();wpCount={ch,n:j.count|0,max:j.max|0,at:S.clock,lim:j.sendLimit?{send:j.sendLimit|0,join:j.subscribeLimit|0,win:j.subscribeWindowMin|0||10}:null}}else wpCount={ch,err:r.status===401?'Send key not accepted.':'Push server answered HTTP '+r.status+'.'}}
  catch(e){wpCount={ch,err:'Couldn\'t reach the push server.'}}
  render()}
 function wpCountLine(){const C=wpCount&&wpCount.ch===pushTopic()?wpCount:null;
- return `<div class="row"><div><h3>Phones signed up</h3><small role="status">${!C?'Not checked yet':C.busy?'Checking…':C.err?esc(C.err):C.n+' phone'+(C.n===1?'':'s')+' on this channel'+(C.max&&C.n>=C.max*0.9?' (near the limit of '+C.max+')':'')+' · checked '+fmt(C.at)}</small></div><button class="sm" data-act="wp-count"${C&&C.busy?' disabled':''}>Check</button></div>`}
+ return `<div class="row"><div><h3>Phones signed up</h3><small role="status">${!C?'Not checked yet':C.busy?'Checking…':C.err?esc(C.err):C.n+' phone'+(C.n===1?'':'s')+' on this channel'+(C.max?' (limit '+C.max+')':'')+' · checked '+fmt(C.at)}</small></div><button class="sm" data-act="wp-count"${C&&C.busy?' disabled':''}>Check</button></div>${wpLimitsLine(C)}`}
+/* The push server's limits, so a manager knows what to expect at a big event. Read from /count when checked;
+   until then the server's defaults are shown and labelled as defaults. */
+const WP_DEFAULT_LIMITS={send:30,join:60,win:10,max:500};
+function wpLimitsLine(C){const L=C&&C.lim?{...C.lim,max:C.max||WP_DEFAULT_LIMITS.max}:WP_DEFAULT_LIMITS,fromSrv=!!(C&&C.lim);
+ const perHour=Math.round(L.join*60/L.win);
+ return `<div class="row wplim"><div><h3>Server limits</h3><small>Up to ${L.send} send${L.send===1?'':'s'} a minute · ${L.join} new phone${L.join===1?'':'s'} per ${L.win} min · ${L.max} phone${L.max===1?'':'s'} per channel${fromSrv?'':' (defaults; tap Check to read this server\'s)'}</small>
+ <small class="muted">Big event? About ${perHour} new phones an hour can join, so share the join link well before doors. The limits are set on the host (<code>SEND_LIMIT</code>, <code>SUBSCRIBE_LIMIT</code>, <code>MAX_PHONES</code>).</small></div></div>`}
+/* One-line warning at the top of Live push once a channel is 80% full or full. Uses the last count the manager
+   checked or the count the server returned with the last send; never polls. */
+function wpWarnLine(){const C=wpCount&&wpCount.ch===pushTopic()&&!wpCount.err&&!wpCount.busy?wpCount:null;
+ if(!wpReady()||!C||!C.max)return '';
+ if(C.n>=C.max)return `<p class="alert wpwarn" role="status">Push channel full: ${C.n} of ${C.max} phones. New crew can't turn on background alerts. Start a new channel for the next group, or raise <code>MAX_PHONES</code> on the host.</p>`;
+ if(C.n>=Math.ceil(C.max*0.8))return `<p class="wpwarn" role="status">Push channel nearly full: ${C.n} of ${C.max} phones. Raise <code>MAX_PHONES</code> on the host before a bigger event.</p>`;
+ return ''}
 function pushCard(){const P=S.push,t=pushTopic(),srv=P.server.replace(/^https?:\/\//,'').replace(/\/$/,'');
  return `<div class="card"><div class="ph"><h2>Live push to phones &amp; watches</h2><span class="st ${P.on?'work':'proto'}">${P.on?'On':'Off'}</span></div>
- <p class="note" style="margin:0">Real push notifications, even when the app is closed or the phone is locked. Crew install the free <b>ntfy</b> app once and subscribe to this event's channel. Wear OS watches mirror it automatically; AsteroidOS watches through AsteroidOS Sync or Gadgetbridge.</p>
+ ${wpWarnLine()}<p class="note" style="margin:0">Real push notifications, even when the app is closed or the phone is locked. Crew install the free <b>ntfy</b> app once and subscribe to this event's channel. Wear OS watches mirror it automatically; AsteroidOS watches through AsteroidOS Sync or Gadgetbridge.</p>
  <div class="row"><div><h3>Channel</h3><small><code>${esc(t)}</code>${srv?' on '+esc(srv):' (ntfy off)'}</small></div><button class="sm" data-act="push-newtopic">New channel</button></div>
  <div class="chips"><button data-act="push-toggle" class="${P.on?'':'pri'}">${P.on?'Turn push off':'Turn push on'}</button><button data-act="push-test">Send test push</button><button data-act="push-share">Share join link with crew</button></div>
  <div class="chips">${[['cues','Run-of-show cues'],['late','Running-late changes'],['updates','Huddle updates']].map(([k,l])=>`<button class="sm" data-act="push-kind" data-k="${k}" aria-pressed="${!!P[k]}">${P[k]?'✓ ':''}${l}</button>`).join('')}</div>

@@ -11,4 +11,4 @@ The demo runs on a sample gala with generic names. Demo data stays on each devic
 
 ## Tests
 
-Serve the folder (`python3 -m http.server 8765`) and run `node tests/smoke.js` (needs Playwright). It checks every page for errors and walks the main flows at phone and desktop widths. `node tests/push.js` checks the push server (`push-server/`) and the app's background-alerts opt-in end to end on this machine; `node tests/a11y.js` runs the accessibility check.
+Serve the folder (`python3 -m http.server 8765`) and run `node tests/smoke.js` (needs Playwright). It checks every page for errors and walks the main flows at phone and desktop widths. `node tests/push.js` checks the push server (`push-server/`) and the app's background-alerts opt-in end to end on this machine; `node tests/a11y.js` runs the accessibility check; `node tests/sweep.js` opens every owner portal section and app view at 360, 390 and 1300 px and names anything that makes the page scroll sideways.
